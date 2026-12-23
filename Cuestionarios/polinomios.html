@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cuestionario Notas adhesivas · Factorización de polinomios</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:20px 14px 36px;color:#333333;font:400 18px/1.45 "Segoe Print","Patrick Hand","Comic Sans MS","Bradley Hand",cursive;background:#b98b5e;background-image:radial-gradient(#0000001a 1px,transparent 1.5px);background-size:6px 6px}
+main{max-width:780px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;background:#fff176;color:#3e2a12;border:1px solid #e6d95a;box-shadow:4px 6px 10px rgba(0,0,0,.35);padding:16px 20px;margin-bottom:18px;border-radius:2px}
+.tag{display:inline-block;font-family:"Segoe Print","Patrick Hand","Comic Sans MS","Bradley Hand",cursive;font-size:1rem;letter-spacing:.06em;text-transform:uppercase;background:#d84315;color:#ffffff;padding:3px 12px;border-radius:4px}
+h1{font-family:"Segoe Print","Patrick Hand","Comic Sans MS","Bradley Hand",cursive;font-weight:700;font-size:clamp(1.7rem,4vw,2.4rem);line-height:1.12;margin:8px 0 0}
+.pts{font-family:"Segoe Print","Patrick Hand","Comic Sans MS","Bradley Hand",cursive;font-size:1.3rem;background:#d84315;color:#ffffff;border-radius:6px;padding:6px 14px;white-space:nowrap;font-weight:700}
+.bar{height:16px;background:rgba(128,128,128,.22);border:2px solid #d84315;border-radius:6px;margin:0 0 20px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#d84315;transition:width .45s}
+.card{background:#fff176;color:#333333;border:1px solid #e6d95a;border-radius:2px;box-shadow:4px 6px 10px rgba(0,0,0,.35);padding:24px;animation:in .4s}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.qtag{display:inline-block;font-family:"Segoe Print","Patrick Hand","Comic Sans MS","Bradley Hand",cursive;font-size:.95rem;letter-spacing:.05em;background:#d84315;color:#ffffff;padding:2px 10px;border-radius:4px;margin-bottom:10px}
+h2{font-family:"Segoe Print","Patrick Hand","Comic Sans MS","Bradley Hand",cursive;font-weight:700;font-size:clamp(1.25rem,3vw,1.7rem);line-height:1.25;margin:4px 0 18px;color:#333333}
+.q-layout{display:flex;gap:20px;align-items:flex-start;margin-bottom:10px}
+.q-img{flex:0 0 clamp(170px,36%,260px);width:clamp(170px,36%,260px);aspect-ratio:1/1;object-fit:cover;border:2px solid #d84315;border-radius:2px;background:rgba(0,0,0,.06);cursor:zoom-in;transition:transform .15s}
+.q-img:hover{transform:scale(1.02)}
+.img-modal{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.86);display:flex;align-items:center;justify-content:center;padding:24px;cursor:zoom-out;opacity:0;pointer-events:none;transition:opacity .18s ease}
+.img-modal.open{opacity:1;pointer-events:auto}
+.img-modal img{max-width:92vw;max-height:92vh;object-fit:contain;border-radius:10px;box-shadow:0 18px 48px rgba(0,0,0,.55);cursor:zoom-out;transform:scale(.95);transition:transform .18s ease}
+.img-modal.open img{transform:scale(1)}
+.q-opts{flex:1;min-width:0}
+.match-list{display:flex;flex-direction:column;gap:10px;margin:8px 0 12px}
+.match-row{display:grid;grid-template-columns:1fr minmax(170px,1.15fr);gap:10px;align-items:center;padding:10px 12px;background:#fffde7;color:#333333;border:1px solid #e0c84f;border-radius:2px;box-shadow:2px 3px 5px rgba(0,0,0,.18)}
+.match-row.ok{background:#2e7d3222;border-color:#2e7d32}
+.match-row.no{background:#c6282822;border-color:#c62828}
+.match-left{font-weight:700;line-height:1.3}
+.match-sel{width:100%;font:inherit;font-size:.96rem;padding:8px 10px;border:2px solid #d84315;border-radius:6px;background:#ffffff;color:#111111;color-scheme:light;cursor:pointer}
+.match-sel option{background:#ffffff;color:#111111}
+.fill-wrap{display:flex;flex-direction:column;gap:8px;margin:10px 0 14px}
+.fill-in{width:100%;font:inherit;font-size:1.08rem;padding:12px 14px;border:2px solid #d84315;border-radius:2px;background:#ffffff;color:#111111;color-scheme:light}
+.fill-in.ok{border-color:#2e7d32;background:#2e7d3222}
+.fill-in.no{border-color:#c62828;background:#c6282822}
+.match-ans{grid-column:1/-1;font-size:.86rem;color:#2e7d32;font-weight:700;margin-top:2px}
+@media(max-width:560px){.match-row{grid-template-columns:1fr}}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;font:600 1rem "Segoe Print","Patrick Hand","Comic Sans MS","Bradley Hand",cursive;color:#333333;background:#fffde7;border:1px solid #e0c84f;border-radius:2px;box-shadow:2px 3px 5px rgba(0,0,0,.18);padding:11px 14px;margin:9px 0;cursor:pointer;transition:transform .12s,border-color .15s,background-color .15s}
+.opt:hover:not(:disabled){transform:translateX(3px);border-color:#d84315}
+.opt b{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-content:center;font-family:"Segoe Print","Patrick Hand","Comic Sans MS","Bradley Hand",cursive;font-size:1rem;background:#d84315;color:#fff}
+.opt.sel{border-color:#d84315;box-shadow:inset 0 0 0 2px #d84315}
+.opt.ok{background:#2e7d32;border-color:#2e7d32;color:#fff;animation:pop .35s}
+.opt.ok b{background:#fff;color:#2e7d32}
+.opt.no{background:#c62828;border-color:#c62828;color:#fff;animation:shake .35s}
+.opt.no b{background:#fff;color:#c62828}
+.opt:disabled{cursor:default}
+.opt:disabled:not(.ok):not(.no){opacity:.55}
+@keyframes pop{50%{transform:scale(1.02)}}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.fb{margin:16px 0 4px;padding:12px 16px;border-left:5px solid #d84315;background:rgba(128,128,128,.1);border-radius:4px}
+.fb.ok{border-left-color:#2e7d32}
+.fb.no{border-left-color:#c62828}
+.fb strong{display:block;font-family:"Segoe Print","Patrick Hand","Comic Sans MS","Bradley Hand",cursive;font-size:1.15rem;margin-bottom:4px}
+.fb.ok strong{color:#2e7d32}
+.fb.no strong{color:#c62828}
+.act{display:flex;justify-content:flex-end;gap:12px;margin-top:20px;flex-wrap:wrap}
+.btn{font-family:"Segoe Print","Patrick Hand","Comic Sans MS","Bradley Hand",cursive;font-size:1.15rem;letter-spacing:.04em;border:2px solid #d84315;border-radius:6px;padding:9px 22px;background:#d84315;color:#fff;cursor:pointer;font-weight:700}
+.btn:disabled{opacity:.35;cursor:default}
+.btn.alt{background:#d84315;border-color:#d84315;color:#ffffff}
+.res{text-align:center}
+.ring{--p:0;width:166px;height:166px;border-radius:50%;margin:12px auto;display:grid;place-content:center;border:3px solid #d84315;background:conic-gradient(#d84315 calc(var(--p)*1%),rgba(128,128,128,.2) 0)}
+.ring span{width:126px;height:126px;border-radius:50%;background:#fff176;color:#333333;display:grid;place-content:center;font-family:"Segoe Print","Patrick Hand","Comic Sans MS","Bradley Hand",cursive;font-size:2.2rem;border:2px solid #d84315}
+.rev{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid rgba(128,128,128,.35);text-align:left;font-size:.98rem}
+.rev em{flex:none;font-style:normal;font-weight:700;font-size:1.2rem}
+.rev .ok{color:#2e7d32}.rev .no{color:#c62828}
+.rev small{display:block;color:#555;margin-top:2px}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:99}
+@media(max-width:620px){.q-layout{flex-direction:column}.q-img{width:100%;flex-basis:auto}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div>
+    <div class="tag">Cuestionario · Notas adhesivas</div>
+    <h1>Factorización de polinomios</h1>
+  </div>
+  <div class="pts" id="pts" aria-live="polite">0 pts</div>
+</header>
+<div class="bar" role="progressbar" aria-label="Progreso"><i id="bar"></i></div>
+<section class="card" id="card"></section>
+</main>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="img-modal" id="imgModal" role="dialog" aria-modal="true" aria-label="Imagen ampliada"><img id="imgModalPic" alt=""></div>
+<script>
+const Q=[["¿Cuál es la factorización correcta de la diferencia de cuadrados x² - 16?",["(x - 4)(x + 4)","(x - 4)²","(x + 4)²","(x - 8)(x + 2)"],"La diferencia de cuadrados a² - b² se factoriza como el producto de dos binomios conjugados (a - b)(a + b). En este caso, la raíz de x² es x y la de 16 es 4."],["¿Cuál es la factorización del trinomio x² + 5x + 6?",["(x + 2)(x + 3)","(x + 1)(x + 6)","(x - 2)(x - 3)","(x + 5)(x + 1)"],"Se buscan dos números que multiplicados den 6 y sumados den 5. Dichos números son 2 y 3, por lo que el resultado es (x + 2)(x + 3)."],["¿Cuál es el máximo factor común monomio en la expresión 6x³ + 9x²?",["3x²","3x","6x²","9x"],"El máximo común divisor entre 6 y 9 es 3, y la menor potencia de la variable x común a ambos términos es x². Por lo tanto, el factor común es 3x²."],["¿Cuál es la factorización correcta de la suma de cubos a³ + b³?",["(a + b)(a² - ab + b²)","(a + b)(a² + ab + b²)","(a - b)(a² - ab + b²)","(a + b)³"],"Por regla de suma de cubos, a³ + b³ es igual al binomio formado por sus raíces cúbicas (a + b) multiplicado por el trinomio (a² - ab + b²)."],["El trinomio x² - 6x + 9 corresponde a un trinomio cuadrado perfecto y se factoriza como (x - 3)².",["Verdadero","Falso","Solo si x es positivo","No se puede determinar"],"Es verdadero porque el primer término tiene raíz x, el tercero tiene raíz 3, y el doble producto de las raíces es 2 · x · 3 = 6x con signo negativo."],["La suma de cuadrados x² + 25 se puede factorizar en el conjunto de los números reales como (x + 5)(x - 5).",["Falso","Verdadero","Solo cuando x es igual a 0","Verdadero en todos los campos numéricos"],"Es falso porque (x + 5)(x - 5) genera x² - 25. La suma de cuadrados x² + 25 no tiene raíces reales y no es factorizable en el conjunto de los números reales."],["En la técnica de factorización por agrupación de términos, es necesario que el polinomio tenga un número par de términos.",["Verdadero","Falso","Solo si tiene exactamente 3 términos","Depende del signo del polinomio"],"Es verdadero porque se necesita formar parejas o grupos de igual cantidad de términos (por ejemplo, 4 o 6 términos) para extraer factores comunes por partes."],["Todo polinomio de segundo grado con coeficientes reales se puede factorizar en factores lineales con coeficientes reales.",["Falso","Verdadero","Solo si su coeficiente principal es 1","Solo si sus términos son positivos"],"Es falso; si el discriminante (b² - 4ac) es negativo, el polinomio cuadrático no posee raíces reales y es irreducible sobre los números reales."],["El proceso algebraico de descomponer un polinomio en un producto de factores más simples se denomina ___.",["factorización"],"La factorización es la transformación de una expresión algebraica sumativa o polinómica en una multiplicación equivalente de factores irreducibles."],["La expresión algebraica a² - b² se conoce como diferencia de ___ y equivale a binomios conjugados.",["cuadrados"],"Se denomina diferencia de cuadrados porque involucra la resta de dos cantidades elevadas a la segunda potencia."],["Un trinomio resultante de elevar un binomio al cuadrado se denomina trinomio cuadrado ___.",["perfecto"],"Un trinomio cuadrado perfecto (TCP) es aquel que se obtiene directamente de elevar un binomio al cuadrado (a ± b)² = a² ± 2ab + b²."],["Según el teorema del factor, si P(r) = 0, entonces (x - r) es un ___ del polinomio P(x).",["factor"],"El teorema del factor establece que si un número 'r' es raíz de P(x), es decir P(r) = 0, entonces (x - r) divide exactamente al polinomio, siendo un factor del mismo."]];
+const IMGS=[];
+const WITH_IMG=false;
+const QUIZ_TYPE="mixed";
+const PAIRS=[[],[],[],[],[],[],[],[],[],[],[],[]];
+const MULTI_ANS=[[],[],[],[],[],[],[],[],[],[],[],[]];
+const Q_KINDS=["multiple","multiple","multiple","multiple","multiple","multiple","multiple","multiple","fillblank","fillblank","fillblank","fillblank"];
+const CONF=["#d84315","#fff176","#2e7d32","#3e2a12","#ffb300"];
+const $=id=>document.getElementById(id), L='ABCD';
+let i,score,sel,done,order,hist,streak,qOrder=[];
+const shuffle=a=>{a=a.map((t,k)=>({t,ok:!k}));for(let j=a.length-1;j>0;j--){const r=Math.random()*(j+1)|0;[a[j],a[r]]=[a[r],a[j]]}return a};
+function start(){i=0;score=0;hist=[];streak=0;qOrder=Q.map((_,idx)=>idx);if(QUIZ_TYPE==='truefalse'){for(let j=qOrder.length-1;j>0;j--){const r=Math.random()*(j+1)|0;[qOrder[j],qOrder[r]]=[qOrder[r],qOrder[j]];}}$('pts').textContent='0 pts';ask()}
+function escHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function normTxt(s){ return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim(); }
+function ask(){
+  sel=-1;done=false;const qi=qOrder[i]!==undefined?qOrder[i]:i;const [q]=Q[qi];
+  const KIND=QUIZ_TYPE==='mixed' ? (Q_KINDS[qi]||'multiple') : QUIZ_TYPE;
+  $('bar').style.width=(i/Q.length*100)+'%';
+  $('card').style.animation='none';$('card').offsetWidth;$('card').style.animation='';
+  if(KIND==='fillblank'){
+    const qFmt=escHtml(q).replace(/_{2,}/g,'<span style="border-bottom:3px solid currentColor;padding:0 18px;display:inline-block">&nbsp;</span>');
+    $('card').innerHTML='<div class="qtag">Pregunta '+(i+1)+' de '+Q.length+' · Completar</div><h2>'+qFmt+'</h2>'
+     +(WITH_IMG && IMGS[qi]?'<div class="q-layout"><img class="q-img" alt="Ilustración de la pregunta '+(i+1)+'" src="'+IMGS[qi]+'"><div class="q-opts">':'')
+     +'<div class="fill-wrap"><input class="fill-in" id="fillIn" type="text" placeholder="Escribe la palabra o término que falta…" autocomplete="off"></div>'
+     +(WITH_IMG && IMGS[qi]?'</div></div>':'')+'<div id="fb" aria-live="polite"></div><div class="act"><button class="btn" id="chk" disabled>Verificar</button><button class="btn alt" id="nx" hidden>'+(i==Q.length-1?'Ver resultados':'Siguiente')+'</button></div>';
+    const inp=$('fillIn');
+    inp.addEventListener('input',()=>{ $('chk').disabled=!inp.value.trim(); });
+    inp.addEventListener('keydown',e=>{ if(e.key==='Enter' && !done && inp.value.trim()) check(); });
+    $('chk').onclick=check;$('nx').onclick=()=>{i++;i<Q.length?ask():end()};
+    inp.focus();
+    return;
+  }
+  if(KIND==='matching'){
+    const pairs=PAIRS[qi]||[];
+    const rights=shuffle(pairs.map(p=>p.right)).map(x=>x.t);
+    const bodyHtml='<div class="match-list">'+pairs.map((p,k)=>
+      '<div class="match-row" data-mk="'+k+'"><div class="match-left">'+escHtml(p.left)+'</div>'
+      +'<select class="match-sel" data-mk="'+k+'"><option value="">Elige…</option>'
+      +rights.map(r=>'<option value="'+escHtml(r)+'">'+escHtml(r)+'</option>').join('')
+      +'</select></div>'
+    ).join('')+'</div>';
+    $('card').innerHTML='<div class="qtag">Ejercicio '+(i+1)+' de '+Q.length+'</div><h2>'+escHtml(q)+'</h2>'
+      +(WITH_IMG && IMGS[qi]?'<div class="q-layout"><img class="q-img" alt="Ilustración del ejercicio '+(i+1)+'" src="'+IMGS[qi]+'"><div class="q-opts">':'')
+      +bodyHtml
+      +(WITH_IMG && IMGS[qi]?'</div></div>':'')+'<div id="fb" aria-live="polite"></div><div class="act"><button class="btn" id="chk" disabled>Verificar</button><button class="btn alt" id="nx" hidden>'+(i==Q.length-1?'Ver resultados':'Siguiente')+'</button></div>';
+    const sels=[...document.querySelectorAll('.match-sel')];
+    sels.forEach(s=>s.onchange=()=>{ $('chk').disabled=sels.some(x=>!x.value); });
+    $('chk').onclick=check;$('nx').onclick=()=>{i++;i<Q.length?ask():end()};
+    return;
+  }
+  if(KIND==='multi'){
+    const ansSet=MULTI_ANS[qi]||[];
+    const items=Q[qi][1].map(t=>({t, ok:ansSet.includes(t)}));
+    for(let j=items.length-1;j>0;j--){const r=Math.random()*(j+1)|0;[items[j],items[r]]=[items[r],items[j]];}
+    order=items;
+    sel=[];
+    $('card').innerHTML='<div class="qtag">Pregunta '+(i+1)+' de '+Q.length+' · Varias respuestas</div><h2>'+escHtml(q)+'</h2>'
+     +'<p style="margin:-4px 0 10px;font-size:.9rem;opacity:.82"><em>Selecciona todas las opciones correctas ('+ansSet.length+').</em></p>'
+     +(WITH_IMG && IMGS[qi]?'<div class="q-layout"><img class="q-img" alt="Ilustración de la pregunta '+(i+1)+'" src="'+IMGS[qi]+'"><div class="q-opts">':'')
+     +order.map((o,k)=>'<button class="opt" data-k="'+k+'"><b>☐</b><span>'+escHtml(o.t)+'</span></button>').join('')
+     +(WITH_IMG && IMGS[qi]?'</div></div>':'')+'<div id="fb" aria-live="polite"></div><div class="act"><button class="btn" id="chk" disabled>Verificar</button><button class="btn alt" id="nx" hidden>'+(i==Q.length-1?'Ver resultados':'Siguiente')+'</button></div>';
+    document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      if(done) return;
+      const k=+b.dataset.k;
+      const pos=sel.indexOf(k);
+      if(pos>=0){ sel.splice(pos,1); b.classList.remove('sel'); b.querySelector('b').textContent='☐'; }
+      else{ sel.push(k); b.classList.add('sel'); b.querySelector('b').textContent='☑'; }
+      $('chk').disabled=sel.length===0;
+    });
+    $('chk').onclick=check;$('nx').onclick=()=>{i++;i<Q.length?ask():end()};
+    return;
+  }
+  order=KIND==='truefalse' ? [{t:'Verdadero',ok:Q[qi][1][0]==='Verdadero'},{t:'Falso',ok:Q[qi][1][0]==='Falso'}] : shuffle(Q[qi][1]);
+  $('card').innerHTML='<div class="qtag">Pregunta '+(i+1)+' de '+Q.length+(QUIZ_TYPE==='mixed' ? (KIND==='truefalse'?' · V/F':' · Selección múltiple') : '')+'</div><h2>'+q+'</h2>'
+   +(WITH_IMG && IMGS[qi]?'<div class="q-layout"><img class="q-img" alt="Ilustración de la pregunta '+(i+1)+'" src="'+IMGS[qi]+'"><div class="q-opts">':'')
+   +order.map((o,k)=>'<button class="opt" data-k="'+k+'"><b>'+(KIND==='truefalse' ? (o.t==='Verdadero'?'V':'F') : L[k])+'</b><span>'+o.t+'</span></button>').join('')
+   +(WITH_IMG && IMGS[qi]?'</div></div>':'')+'<div id="fb" aria-live="polite"></div><div class="act"><button class="btn" id="chk" disabled>Verificar</button><button class="btn alt" id="nx" hidden>'+(i==Q.length-1?'Ver resultados':'Siguiente')+'</button></div>';
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(done)return;sel=+b.dataset.k;document.querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x==b));$('chk').disabled=false});
+  $('chk').onclick=check;$('nx').onclick=()=>{i++;i<Q.length?ask():end()};
+}
+function check(){
+  done=true;
+  const qi=qOrder[i]!==undefined?qOrder[i]:i;
+  const KIND=QUIZ_TYPE==='mixed' ? (Q_KINDS[qi]||'multiple') : QUIZ_TYPE;
+  if(KIND==='fillblank'){
+    const inp=$('fillIn');
+    const userVal=inp ? inp.value.trim() : '';
+    const expected=Q[qi][1][0]||'';
+    const ok=normTxt(userVal)===normTxt(expected);
+    if(inp){ inp.disabled=true; inp.classList.add(ok?'ok':'no'); }
+    let gain=0;if(ok){streak++;gain=10+Math.min(streak-1,3)*2;score+=gain}else streak=0;
+    hist.push({q:Q[qi][0],ok,right:expected});
+    $('pts').textContent=score+' pts';
+    $('fb').innerHTML='<div class="fb '+(ok?'ok':'no')+'"><strong>'+(ok?'¡Correcto! +'+gain+' pts'+(streak>1?' · racha de '+streak:''):'Respuesta esperada: '+escHtml(expected))+'</strong><span>'+Q[qi][2]+'</span></div>';
+    $('chk').hidden=true;$('nx').hidden=false;$('nx').focus();
+    return;
+  }
+  if(KIND==='matching'){
+    const pairs=PAIRS[qi]||[];
+    let hits=0;
+    document.querySelectorAll('.match-row').forEach((row,k)=>{
+      const s=row.querySelector('.match-sel');
+      const ok=s && s.value===pairs[k].right;
+      if(s) s.disabled=true;
+      row.classList.add(ok?'ok':'no');
+      if(ok) hits++;
+      else{
+        const ans=document.createElement('div');
+        ans.className='match-ans';
+        ans.textContent='✓ Correcto: '+pairs[k].right;
+        row.appendChild(ans);
+      }
+    });
+    const allOk=hits===pairs.length;
+    let gain=Math.round((hits/Math.max(1,pairs.length))*10);
+    if(allOk){ streak++; gain+=Math.min(streak-1,3)*2; } else streak=0;
+    score+=gain;
+    hist.push({q:Q[qi][0],ok:allOk,right:pairs.map(p=>p.left+' → '+p.right).join(' · ')});
+    $('pts').textContent=score+' pts';
+    $('fb').innerHTML='<div class="fb '+(allOk?'ok':'no')+'"><strong>'+(allOk?'¡Todo correcto! +'+gain+' pts'+(streak>1?' · racha de '+streak:''):hits+' de '+pairs.length+' aciertos · +'+gain+' pts')+'</strong><span>'+Q[qi][2]+'</span></div>';
+    $('chk').hidden=true;$('nx').hidden=false;$('nx').focus();
+    return;
+  }
+  if(KIND==='multi'){
+    const chosen=new Set(sel);
+    let rightSelected=0, wrongSelected=0, totalRight=0;
+    document.querySelectorAll('.opt').forEach((b,k)=>{
+      b.disabled=true;
+      const isOk=order[k].ok;
+      const isCh=chosen.has(k);
+      b.classList.remove('sel');
+      if(isOk){ totalRight++; b.classList.add('ok'); b.querySelector('b').textContent='✓'; if(isCh) rightSelected++; }
+      else if(isCh){ wrongSelected++; b.classList.add('no'); b.querySelector('b').textContent='✗'; }
+      else{ b.querySelector('b').textContent='☐'; }
+    });
+    const exactOk=(rightSelected===totalRight && wrongSelected===0);
+    let gain=0;
+    if(exactOk){ streak++; gain=10+Math.min(streak-1,3)*2; }
+    else{ streak=0; gain=Math.max(0, Math.round(((rightSelected-wrongSelected)/Math.max(1,totalRight))*10)); }
+    score+=gain;
+    const ansList=(MULTI_ANS[qi]||[]).join(' · ');
+    hist.push({q:Q[qi][0],ok:exactOk,right:ansList});
+    $('pts').textContent=score+' pts';
+    $('fb').innerHTML='<div class="fb '+(exactOk?'ok':'no')+'"><strong>'+(exactOk?'¡Exacto! +'+gain+' pts'+(streak>1?' · racha de '+streak:''):rightSelected+' de '+totalRight+' correctas'+(wrongSelected?' ('+wrongSelected+' incorrecta'+(wrongSelected>1?'s':'')+')':'')+' · +'+gain+' pts')+'</strong><span>'+Q[qi][2]+'</span></div>';
+    $('chk').hidden=true;$('nx').hidden=false;$('nx').focus();
+    return;
+  }
+  const ok=order[sel].ok;
+  document.querySelectorAll('.opt').forEach((b,k)=>{b.disabled=true;b.classList.remove('sel');if(order[k].ok)b.classList.add('ok');else if(k==sel)b.classList.add('no')});
+  let gain=0;if(ok){streak++;gain=10+Math.min(streak-1,3)*2;score+=gain}else streak=0;
+  hist.push({q:Q[qi][0],ok,right:Q[qi][1][0]});
+  $('pts').textContent=score+' pts';
+  $('fb').innerHTML='<div class="fb '+(ok?'ok':'no')+'"><strong>'+(ok?'¡Correcto! +'+gain+' pts'+(streak>1?' · racha de '+streak:''):'No es esa.')+'</strong><span>'+Q[qi][2]+'</span></div>';
+  $('chk').hidden=true;$('nx').hidden=false;$('nx').focus();
+}
+function end(){
+  $('bar').style.width='100%';const n=hist.filter(h=>h.ok).length,pct=Math.round(n/Q.length*100);
+  const msg=n===Q.length?'¡Dominas el tema!':pct>=65?'¡Muy bien! Repasa las que fallaste.':'Vale la pena repasar este tema y volver a intentarlo.';
+  $('card').innerHTML='<div class="res"><div class="qtag">Resultados</div><div class="ring" id="ring"><span>'+n+'/'+Q.length+'</span></div><h2>'+msg+'</h2><p>'+pct+' % de aciertos · '+score+' puntos</p></div>'
+   +'<div style="margin-top:16px">'+hist.map((h,k)=>'<div class="rev"><em class="'+(h.ok?'ok':'no')+'">'+(h.ok?'✓':'✗')+'</em><div>'+(k+1)+'. '+h.q+(h.ok?'':'<small>Respuesta correcta: '+h.right+'</small>')+'</div></div>').join('')+'</div>'
+   +'<div class="act"><button class="btn" id="again">Intentar de nuevo</button></div>';
+  $('again').onclick=start;
+  let p=0;const t=setInterval(()=>{p=Math.min(pct,p+3);$('ring').style.setProperty('--p',p);if(p>=pct)clearInterval(t)},20);
+  if(pct>=80)confetti();
+}
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const c=$('fx'),g=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+  const ps=Array.from({length:90},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height/2,v:2+Math.random()*3,s:5+Math.random()*6,c:CONF[Math.random()*CONF.length|0],r:Math.random()*6}));
+  let f=0;(function a(){g.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.y+=p.v;p.x+=Math.sin(p.y/30);p.r+=.1;g.save();g.translate(p.x,p.y);g.rotate(p.r);g.fillStyle=p.c;g.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);g.restore()});if(++f<260)requestAnimationFrame(a);else g.clearRect(0,0,c.width,c.height)})();
+}
+const modal=$('imgModal'), modalPic=$('imgModalPic');
+function closeImgModal(){ modal.classList.remove('open'); }
+if(modal){
+  modal.addEventListener('click', closeImgModal);
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeImgModal(); });
+}
+document.addEventListener('click', e=>{
+  const img=e.target.closest && e.target.closest('.q-img');
+  if(img && modal && modalPic){ modalPic.src=img.src; modalPic.alt=img.alt||'Imagen ampliada'; modal.classList.add('open'); }
+});
+start();
+</script>
+</body>
+</html>
