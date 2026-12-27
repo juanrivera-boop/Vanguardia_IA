@@ -1,0 +1,250 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Out Run · Geografía de España</title><style>
+:root{--bg:#050712;--panel:#0c1226;--border:rgba(0,229,255,.28);--cyan:#00e5ff;--pink:#ff2e93;--gold:#ffbe0b;--mint:#00f59b;--text:#eef4ff;--muted:#96a8cc}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:radial-gradient(circle at 80% 0%,#241046,var(--bg) 55%);color:var(--text);min-height:100vh;padding:16px}
+.wrap{max-width:1200px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+h1{font-size:1.25rem;color:var(--gold)}
+header small{color:var(--muted)}
+.layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(275px,1fr);gap:16px;align-items:start}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}
+.card{background:rgba(12,18,38,.93);border:1px solid var(--border);border-radius:14px;padding:12px}
+.hud{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;padding:8px 12px;background:#060a18;border-radius:10px;font-size:.86rem}
+.hud strong{color:var(--cyan);margin-left:4px}
+.btn{background:linear-gradient(90deg,var(--cyan),#40a9ff);color:#050814;border:none;border-radius:8px;padding:7px 14px;font-weight:800;cursor:pointer;font-family:inherit}
+.btn-g{background:rgba(255,255,255,.08);color:#fff;border:1px solid var(--border);border-radius:8px;padding:7px 12px;cursor:pointer;font-family:inherit}
+.stage{position:relative;width:100%;background:#03050d;border-radius:12px;overflow:hidden;border:2px solid rgba(0,229,255,.35)}
+canvas{display:block;width:100%;height:auto;touch-action:none}
+.ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(4,7,18,.82);text-align:center;padding:20px;gap:10px}
+.ov.hidden{display:none}
+.ov h2{color:var(--gold);font-size:1.5rem}
+.ov p{color:#d4e2fc;max-width:520px}
+.touch{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding:8px;background:#060a18;border-radius:10px;flex-wrap:wrap}
+.touch .pad{display:flex;gap:6px}
+.tbtn{min-width:42px;height:38px;border-radius:8px;background:rgba(0,229,255,.15);border:1px solid var(--cyan);color:#fff;font-weight:700;cursor:pointer;user-select:none;touch-action:none;font-family:inherit;padding:0 11px}
+.touch span{font-size:.75rem;color:var(--muted)}
+.spot{background:rgba(0,229,255,.11);border:1px solid var(--cyan);border-radius:10px;padding:11px;margin:10px 0}
+.spot p{font-size:.82rem;color:#cfe0ff;margin-top:4px}
+.list{display:flex;flex-direction:column;gap:7px;max-height:440px;overflow-y:auto}
+.row{padding:8px 10px;border-radius:8px;background:#060a18;border:1px solid rgba(255,255,255,.08);font-size:.82rem}
+.row.on{border-color:rgba(0,245,155,.45);background:rgba(0,245,155,.08);cursor:pointer}
+.row.off{color:#5e6f91}
+aside h3{color:var(--gold);font-size:.95rem}
+</style><style id="bg-css"></style></head>
+<body><div class="wrap">
+<header><div><h1>Out Run · Geografía de España</h1><small>Conduce el descapotable rojo por la costa al atardecer: esquiva el tráfico, no te salgas de la carretera y alcanza cada meta para descubrir un concepto.</small></div><button class="btn-g" id="muteBtn">Sonido</button></header>
+<div class="layout"><div class="card">
+  <div class="hud"><div>Puntos:<strong id="sc">0</strong> &nbsp; Vidas:<strong id="lv">3</strong> &nbsp; Velocidad:<strong id="kmh">0 km/h</strong> &nbsp; Conceptos:<strong id="un">0/10</strong></div><div style="display:flex;gap:6px"><button class="btn" id="playBtn">Jugar</button><button class="btn-g" id="rstBtn">Reiniciar</button></div></div>
+  <div class="stage" id="wrap"><canvas id="game-canvas" width="800" height="520"></canvas><div class="ov" id="ov"><h2 id="ovT">Out Run</h2><p id="ovP">Tema: Geografía de España (10 conceptos).</p><button class="btn" id="ovB">Iniciar</button></div></div>
+  <div class="touch"><div class="pad"><button class="tbtn" data-k="ArrowLeft">◀</button><button class="tbtn" data-k="ArrowRight">▶</button><button class="tbtn" data-k="ArrowUp" style="border-color:var(--gold)">ACELERAR</button><button class="tbtn" data-k="ArrowDown">FRENAR</button></div><span>←→ girar · ↑ acelerar · ↓ frenar</span></div>
+</div>
+<aside class="card"><h3>Bitácora: Geografía de España</h3><div class="spot"><strong id="spT">Alcanza las metas para descubrir conceptos</strong><p id="spD">Cada meta superada desbloquea una ficha.</p></div><div class="list" id="lst"></div></aside></div></div>
+<script>
+const PACK={"topic":"Geografía de España","cards":[{"title":"Ubicación y bordes","category":"España","fact":"España ocupa la mayor parte de la Península Ibérica y limita al norte con el mar Cantábrico, al oeste con el Atlántico y al este con el Mediterráneo."},{"title":"Penínsulas y mares","category":"Costas","fact":"Además de la península principal, incluye islas y controla amplias áreas marítimas en el entorno del Mediterráneo y el Atlántico."},{"title":"Relieve: mesetas","category":"Relieve","fact":"La Meseta Central es un gran altiplano que organiza el interior de España, con altitudes medias superiores a las de las zonas litorales."},{"title":"Cordillera Cantábrica","category":"Montañas","fact":"La Cordillera Cantábrica recorre el norte interior y actúa como barrera que influye en el clima y las precipitaciones de la franja cantábrica."},{"title":"Pirineos","category":"Montañas","fact":"Los Pirineos forman la frontera natural con Francia y constituyen un sistema montañoso joven con valles y pasos relevantes para las comunicaciones."},{"title":"Sistema Ibérico","category":"Montañas","fact":"El Sistema Ibérico divide y escalona territorios entre el interior y el litoral, afectando rutas, valles y cuencas fluviales."},{"title":"Sierra Morena","category":"Relieve","fact":"La Sierra Morena se extiende entre la Meseta y la Depresión del Guadalquivir, condicionando la transición entre zonas de distinta altura."},{"title":"Depresión del Ebro","category":"Cuencas","fact":"La Depresión del Ebro es una gran zona de relieve bajo recorrida por el río Ebro, con llanuras y terrazas que facilitan la circulación."},{"title":"Cuenca del Guadalquivir","category":"Ríos","fact":"El Guadalquivir atraviesa una depresión con llanuras fértiles, donde el trazado fluvial y las áreas de inundación influyen en el paisaje."},{"title":"División regional climática","category":"Clima","fact":"La variedad de relieves genera distintos climas, desde mediterráneo hasta oceánico, con diferencias en lluvias, temperaturas y estacionalidad."}]};
+const appState={topic:PACK.topic,cards:PACK.cards,unlocked:new Set(),spotlightIdx:-1,soundOn:true};
+const AudioFX=(()=>{let c=null;function ctx_(){if(!c){const A=window.AudioContext||window.webkitAudioContext;if(A)c=new A()}if(c&&c.state==='suspended')c.resume().catch(()=>{});return c}
+function beep(f,d=.08,t='square',v=.06,delay=0){if(!appState.soundOn)return;const a=ctx_();if(!a)return;const s=a.currentTime+delay,o=a.createOscillator(),g=a.createGain();o.type=t;o.frequency.setValueAtTime(f,s);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(a.destination);o.start(s);o.stop(s+d+.02)}
+function noise(d,v){if(!appState.soundOn)return;const a=ctx_();if(!a)return;const len=a.sampleRate*d|0,buf=a.createBuffer(1,len,a.sampleRate),data=buf.getChannelData(0);for(let i=0;i<len;i++)data[i]=(Math.random()*2-1)*(1-i/len);const s=a.createBufferSource(),g=a.createGain();g.gain.value=v;s.buffer=buf;s.connect(g);g.connect(a.destination);s.start()}
+return{crash(){noise(.35,.24);beep(140,.25,'sawtooth',.09)},meta(){[523,659,784].forEach((f,i)=>beep(f,.11,'triangle',.07,i*.08))},unlock(){beep(523,.07);beep(880,.13,'triangle',.07,.065)},win(){[523,659,784,1046].forEach((f,i)=>beep(f,.14,'square',.07,i*.09))},gameover(){[320,240,170].forEach((f,i)=>beep(f,.18,'sawtooth',.07,i*.11))}}})();
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const canvas=document.getElementById('game-canvas'),ctx=canvas.getContext('2d');
+const W=800,H=520,SEG=200,DRAW=90,ROADW=2000,CAMH=1000,DEPTH=0.84,MAXSPEED=12000,CP_STEP=84000,TRACK_SEGS=7200;
+const CARCOLORS=['#3f8cff','#f2c14e','#9aa4b8','#e85d9a','#7a5cff','#38c9a5','#ff8a3c'];
+const engine={running:false,over:false,won:false,score:0,lives:3,t:0,last:0,shake:0,msg:'',msgT:0,position:0,speed:0,playerX:0,steer:0,invul:0};
+let segs=[],cars=[],popups=[],keys={};
+function hash(s){let h=2166136261>>>0;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h>>>0}
+function makeRng(seed){let s=seed>>>0||1;return()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296}}
+function flash(m){engine.msg=m;engine.msgT=2.3}
+function spawnPopup(x,y,text,color='#ffbe0b'){popups.push({x,y,text,color,life:1.5,max:1.5})}
+function updateHUD(){document.getElementById('sc').textContent=engine.score;document.getElementById('lv').textContent=engine.lives;document.getElementById('un').textContent=appState.unlocked.size+'/'+appState.cards.length}
+function renderJournal(){const l=document.getElementById('lst');l.innerHTML=appState.cards.map((c,i)=>{const u=appState.unlocked.has(i);return '<div class="row '+(u?'on':'off')+'" data-i="'+i+'"><strong>'+(u?'✓ '+esc(c.title):'Concepto #'+(i+1))+'</strong><div style="margin-top:3px;font-size:.78rem">'+(u?esc(c.fact):'Oculto')+'</div></div>'}).join('');l.querySelectorAll('.row.on').forEach(e=>e.addEventListener('click',()=>{appState.spotlightIdx=+e.dataset.i;renderJournal()}));if(appState.spotlightIdx>=0){const c=appState.cards[appState.spotlightIdx];document.getElementById('spT').textContent=c.title;document.getElementById('spD').textContent=c.category+' · '+c.fact}}
+function showOverlay(t,p,b){document.getElementById('ovT').textContent=t;document.getElementById('ovP').textContent=p;document.getElementById('ovB').textContent=b;document.getElementById('ov').classList.remove('hidden')}
+function win(){engine.running=false;engine.won=true;engine.score+=1000;updateHUD();AudioFX.win();showOverlay('¡Misión cumplida!',`Has alcanzado las ${appState.cards.length} metas y descubierto los conceptos de "${appState.topic}". Puntuación: ${engine.score}.`,'Jugar de nuevo')}
+function unlockNext(){const n=appState.cards.length;if(appState.unlocked.size>=n)return;let idx=0;while(appState.unlocked.has(idx))idx++;appState.unlocked.add(idx);appState.spotlightIdx=idx;spawnPopup(W/2,130,'✓ '+appState.cards[idx].title);AudioFX.unlock();renderJournal();updateHUD();if(appState.unlocked.size>=n)win()}
+function buildTrack(){
+ const rng=makeRng((hash(appState.topic)^0x9e3779b9)>>>0);segs=[];let y=0;
+ const add=(len,curve,slope)=>{for(let k=0;k<len;k++){segs.push({i:segs.length,curve,slope,y});y=Math.max(-650,Math.min(1500,y+slope))}};
+ while(segs.length<TRACK_SEGS){
+  const kind=rng();
+  if(kind<.34)add(22+Math.floor(rng()*26),0,0);
+  else if(kind<.72){const dir=rng()<.5?-1:1;add(38+Math.floor(rng()*45),dir*(1.5+rng()*2.6),(rng()*2-1)*2)}
+  else{const dir=rng()<.5?-1:1,sl=(rng()<.5?-1:1)*(4.5+rng()*4),len=36+Math.floor(rng()*30);add(len/2|0,dir*(1+rng()*1.6),sl);add(len/2|0,dir*(1+rng()*1.6),-sl)}
+ }
+ for(let i=6;i<segs.length;i++){segs[i].props=[];if(i%4===0)segs[i].props.push({type:'palm',off:(i%8===0?-1:1)*(1.55+rng()*.8)});if(i%53===0)segs[i].props.push({type:'billboard',off:(i%106===0?-1:1)*1.98})}
+}
+function spawnCar(z){return{z,offset:(Math.random()*1.4-0.7),speed:MAXSPEED*(0.28+Math.random()*0.36),color:CARCOLORS[Math.floor(Math.random()*CARCOLORS.length)]}}
+function resetGame(){
+ engine.score=0;engine.lives=3;engine.t=0;engine.over=false;engine.won=false;engine.shake=0;engine.msg='';engine.msgT=0;engine.position=0;engine.speed=MAXSPEED*0.3;engine.playerX=0;engine.steer=0;engine.invul=0;engine.scoreF=0;appState.unlocked.clear();appState.spotlightIdx=-1;popups=[];
+ buildTrack();cars=[];for(let i=0;i<16;i++)cars.push(spawnCar(5000+Math.random()*95000));
+ document.getElementById('spT').textContent='Alcanza las metas para descubrir conceptos';document.getElementById('spD').textContent='Cada meta superada desbloquea una ficha.';renderJournal();updateHUD();document.getElementById('kmh').textContent='0 km/h';
+}
+function start(){resetGame();engine.running=true;engine.last=0;document.getElementById('ov').classList.add('hidden')}
+function crash(){
+ if(engine.invul>0||!engine.running)return;engine.lives--;engine.invul=1.8;engine.speed=MAXSPEED*0.2;engine.shake=.45;AudioFX.crash();spawnPopup(W/2+engine.playerX*90,H-150,'¡CHOQUE!','#ff5c7a');flash('¡Choque! Cuidado con el tráfico');updateHUD();
+ if(engine.lives<=0){engine.running=false;engine.over=true;AudioFX.gameover();showOverlay('Fin de la partida',`Llegaste a ${appState.unlocked.size}/${appState.cards.length} metas sobre "${appState.topic}". Puntuación: ${engine.score}.`,'Reintentar')}
+}
+function update(dt){
+ engine.t+=dt;if(engine.msgT>0)engine.msgT-=dt;engine.shake=Math.max(0,engine.shake-dt);engine.invul=Math.max(0,engine.invul-dt);
+ const base=Math.floor(engine.position/SEG)%segs.length,cur=segs[base].curve;
+ const accel=keys.ArrowUp||keys.KeyW,brake=keys.ArrowDown||keys.KeyS,left=keys.ArrowLeft||keys.KeyA,right=keys.ArrowRight||keys.KeyD;
+ let pct=engine.speed/MAXSPEED;
+ if(accel)engine.speed+=(MAXSPEED*0.62)*dt*(1-pct*0.55);
+ else if(brake)engine.speed-=(MAXSPEED*1.35)*dt;
+ else engine.speed-=(MAXSPEED*0.22)*dt;
+ engine.speed=Math.max(0,Math.min(MAXSPEED,engine.speed));pct=engine.speed/MAXSPEED;
+ const steer=(right?1:0)-(left?1:0);engine.steer+=(steer-engine.steer)*Math.min(1,dt*10);
+ engine.playerX+=steer*2.5*Math.max(.3,pct)*dt;
+ engine.playerX-=cur*0.24*dt*pct;
+ engine.playerX=Math.max(-1.4,Math.min(1.4,engine.playerX));
+ const offroad=Math.abs(engine.playerX)>1.08;
+ if(offroad){engine.speed=Math.min(engine.speed,MAXSPEED*0.34);engine.shake=Math.max(engine.shake,.12)}
+ engine.position+=engine.speed*dt;
+ engine.scoreF+=engine.speed*dt*0.0012;const inc=Math.floor(engine.scoreF);if(inc>0){engine.score+=inc;engine.scoreF-=inc}
+ // tráfico
+ for(const c of cars){c.z+=c.speed*dt;if(c.z<engine.position-1500||c.z>engine.position+140000){const n=spawnCar(engine.position+25000+Math.random()*70000);c.z=n.z;c.offset=n.offset;c.speed=n.speed;c.color=n.color}}
+ if(engine.invul<=0){
+  for(const c of cars){const dz=c.z-engine.position;if(dz>-40&&dz<560&&Math.abs(c.offset-engine.playerX)<0.5){crash();if(!engine.running)return;c.z=engine.position-2500;break}}
+ }
+ // metas
+ while(appState.unlocked.size<appState.cards.length&&engine.position>=(appState.unlocked.size+1)*CP_STEP){engine.score+=300;updateHUD();flash('¡Meta '+(appState.unlocked.size+1)+' alcanzada! +300');AudioFX.meta();unlockNext();if(!engine.running)return}
+ popups=popups.filter(p=>{p.y-=26*dt;p.life-=dt;return p.life>0});
+ document.getElementById('sc').textContent=engine.score;document.getElementById('kmh').textContent=Math.round(pct*293)+' km/h';
+}
+function projXY(cxWorld,yWorld,z){const sc=DEPTH/Math.max(z,1);return{x:W/2+sc*cxWorld*W/2,y:H/2-sc*(yWorld-CAMH)*H/2,w:sc*ROADW*W/2}}
+function quad(x1,y1,x2,y2,x3,y3,x4,y4,col){ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineTo(x3,y3);ctx.lineTo(x4,y4);ctx.closePath();ctx.fill()}
+function drawSky(){
+ const g=ctx.createLinearGradient(0,0,0,H*0.52);g.addColorStop(0,'#1b1250');g.addColorStop(.45,'#8d2a78');g.addColorStop(.8,'#ff5c7a');g.addColorStop(1,'#ffb347');ctx.fillStyle=g;ctx.fillRect(0,0,W,H*0.52);
+ // sol rayado
+ const sx=W*0.72,sy=H*0.36;ctx.save();ctx.beginPath();ctx.arc(sx,sy,64,0,Math.PI*2);ctx.clip();const grd=ctx.createLinearGradient(0,sy-64,0,sy+64);grd.addColorStop(0,'#ffe45c');grd.addColorStop(1,'#ff2e93');ctx.fillStyle=grd;ctx.fillRect(sx-70,sy-70,140,140);ctx.fillStyle='#2a1560';for(let i=0;i<6;i++){ctx.fillRect(sx-70,sy+4+i*11,140,3+i*1.7)}ctx.restore();
+ // nubes
+ ctx.fillStyle='rgba(255,190,210,.25)';for(const [cx,cy,cw] of [[140,90,70],[420,60,50],[640,120,46]]){ctx.beginPath();ctx.ellipse(cx,cy,cw,13,0,0,Math.PI*2);ctx.ellipse(cx+30,cy-8,cw*.55,11,0,0,Math.PI*2);ctx.fill()}
+ // hierba base
+ const gg=ctx.createLinearGradient(0,H*0.5,0,H);gg.addColorStop(0,'#2f9e4f');gg.addColorStop(1,'#17602f');ctx.fillStyle=gg;ctx.fillRect(0,H*0.5,W,H*0.5);
+ // montañas
+ ctx.fillStyle='#3b2266';ctx.beginPath();ctx.moveTo(0,H*0.5);for(let x=0;x<=W;x+=40){ctx.lineTo(x,H*0.5-22-Math.abs(Math.sin(x*0.013+1))*54)}ctx.lineTo(W,H*0.5);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#2a1750';ctx.beginPath();ctx.moveTo(0,H*0.5);for(let x=0;x<=W;x+=32){ctx.lineTo(x,H*0.5-8-Math.abs(Math.sin(x*0.022+3))*26)}ctx.lineTo(W,H*0.5);ctx.closePath();ctx.fill();
+}
+function drawPalm(x,y,hw){
+ const h=Math.min(hw*1.7,420),tw=Math.min(Math.max(1.5,hw*0.09),26);if(h<4)return;
+ ctx.save();ctx.translate(x,y);
+ ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(0,2,hw*.34,hw*.08,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#7a4a1d';ctx.beginPath();ctx.moveTo(-tw,0);ctx.lineTo(tw,0);ctx.lineTo(tw*.5,-h);ctx.lineTo(-tw*.5,-h);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#1f8a4c';for(const a of[-2.7,-2.05,-1.25,-.65,-.1]){ctx.save();ctx.translate(0,-h);ctx.rotate(a);ctx.beginPath();ctx.ellipse(0,-hw*.42,hw*.15,hw*.5,0,0,Math.PI*2);ctx.fill();ctx.restore()}
+ ctx.fillStyle='#2fb563';ctx.beginPath();ctx.arc(0,-h,hw*.2,0,Math.PI*2);ctx.fill();
+ ctx.restore();
+}
+function drawBoard(x,y,hw){
+ hw=Math.min(hw,240);const w=hw*1.25,h=hw*0.62,leg=hw*0.8;if(h<5)return;
+ ctx.save();ctx.translate(x,y);
+ ctx.fillStyle='#3a2a1c';ctx.fillRect(-w*0.34,-leg,Math.max(1.5,hw*.06),leg);ctx.fillRect(w*0.28,-leg,Math.max(1.5,hw*.06),leg);
+ ctx.fillStyle='#161a2e';ctx.beginPath();ctx.roundRect(-w/2,-leg-h,w,h,Math.max(2,hw*.12));ctx.fill();
+ ctx.strokeStyle='#00e5ff';ctx.lineWidth=Math.max(1,hw*.045);ctx.stroke();
+ ctx.fillStyle='#ff2e93';ctx.font='bold '+Math.max(5,hw*.27)+'px system-ui,sans-serif';ctx.textAlign='center';ctx.fillText('OUTRUN',0,-leg-h*0.38);
+ ctx.restore();
+}
+function drawTraffic(x,y,w,color){
+ const h=w*0.8;if(w<3)return;
+ ctx.save();ctx.translate(x,y);
+ ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(0,1,w*.55,h*.12,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#15161f';ctx.beginPath();ctx.roundRect(-w*.52,-h*.42,w*.2,h*.42,Math.max(1,w*.04));ctx.fill();ctx.beginPath();ctx.roundRect(w*.32,-h*.42,w*.2,h*.42,Math.max(1,w*.04));ctx.fill();
+ ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(-w/2,-h,w,h*.8,Math.max(2,w*.1));ctx.fill();
+ ctx.fillStyle='rgba(0,0,0,.32)';ctx.beginPath();ctx.roundRect(-w*.36,-h*.9,w*.72,h*.3,Math.max(1,w*.05));ctx.fill();
+ ctx.fillStyle='rgba(155,233,255,.25)';ctx.beginPath();ctx.roundRect(-w*.32,-h*.88,w*.64,h*.22,Math.max(1,w*.04));ctx.fill();
+ ctx.fillStyle='#ff3b3b';ctx.fillRect(-w*.46,-h*.42,w*.2,h*.09);ctx.fillRect(w*.26,-h*.42,w*.2,h*.09);
+ ctx.restore();
+}
+function drawGate(n,base,cx,pct){
+ const cpSeg=Math.round((appState.unlocked.size+1)*CP_STEP/SEG);const dn=cpSeg-base;if(dn<1||dn>DRAW-4)return;
+ const z=dn*SEG-pct*SEG;if(z<140)return;const seg=segs[(base+dn)%segs.length],sc=DEPTH/z,hw=sc*ROADW*W/2,py=H/2-sc*(seg.y-CAMH)*H/2;
+ const lx=W/2+sc*(cx[dn]-1.32*ROADW)*W/2,rx=W/2+sc*(cx[dn]+1.32*ROADW)*W/2;
+ const ph=hw*1.55,pw=Math.max(3,hw*0.16),top=py-ph;
+ ctx.fillStyle='#ffd400';ctx.fillRect(lx-pw/2,top,pw,ph);ctx.fillRect(rx-pw/2,top,pw,ph);
+ ctx.fillStyle='#1b1b24';for(let k=0;k<4;k++){ctx.fillRect(lx-pw/2,top+ph*(k/4+.08),pw,ph*.06);ctx.fillRect(rx-pw/2,top+ph*(k/4+.08),pw,ph*.06)}
+ ctx.fillStyle='#161a2e';ctx.beginPath();ctx.roundRect(lx-pw,top-hw*.34,(rx-lx)+pw*2,hw*.42,Math.max(2,hw*.1));ctx.fill();
+ ctx.strokeStyle='#ff2e93';ctx.lineWidth=Math.max(1.5,hw*.05);ctx.stroke();
+ ctx.fillStyle='#9dffd9';ctx.font='bold '+Math.max(6,hw*.28)+'px system-ui,sans-serif';ctx.textAlign='center';ctx.fillText('META '+(appState.unlocked.size+1),(lx+rx)/2,top-hw*.05);
+}
+function drawPlayerCar(){
+ const off=Math.abs(engine.playerX)>1.08;const bob=off?Math.sin(engine.t*46)*2.2:Math.sin(engine.t*30)*.8*(engine.speed/MAXSPEED);
+ const x=W/2+engine.playerX*W*0.135+(engine.shake>0?(Math.random()-.5)*8:0),y=H-28+bob;
+ ctx.save();ctx.translate(x,y);ctx.rotate(engine.steer*0.055+(off?(Math.random()-.5)*.04:0));
+ if(engine.invul>0&&Math.floor(engine.invul*14)%2===0)ctx.globalAlpha=.45;
+ // sombra
+ ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(0,3,94,12,0,0,Math.PI*2);ctx.fill();
+ // ruedas
+ ctx.fillStyle='#12131c';ctx.beginPath();ctx.roundRect(-86,-30,30,30,7);ctx.fill();ctx.beginPath();ctx.roundRect(56,-30,30,30,7);ctx.fill();
+ // alerón trasero
+ ctx.fillStyle='#a30f1c';ctx.beginPath();ctx.roundRect(-82,-74,164,8,4);ctx.fill();ctx.fillRect(-74,-70,7,12);ctx.fillRect(67,-70,7,12);
+ // carrocería
+ ctx.fillStyle='#d61f2c';ctx.beginPath();ctx.roundRect(-80,-62,160,48,12);ctx.fill();
+ ctx.fillStyle='#ef3a44';ctx.beginPath();ctx.roundRect(-74,-60,148,16,8);ctx.fill();
+ // pilotos
+ ctx.fillStyle='#ff3b3b';ctx.beginPath();ctx.roundRect(-74,-46,28,9,3);ctx.fill();ctx.beginPath();ctx.roundRect(46,-46,28,9,3);ctx.fill();
+ ctx.fillStyle='rgba(255,255,255,.55)';ctx.fillRect(-70,-43,10,3);ctx.fillRect(50,-43,10,3);
+ // banda y parachoques
+ ctx.fillStyle='#ffd400';ctx.fillRect(-66,-33,132,3);
+ ctx.fillStyle='#23242f';ctx.beginPath();ctx.roundRect(-62,-28,124,12,5);ctx.fill();
+ ctx.fillStyle='#fff';ctx.fillRect(-18,-26,36,8);ctx.fillStyle='#111';ctx.font='bold 8px system-ui,sans-serif';ctx.textAlign='center';ctx.fillText('OUTRUN',0,-19.5);
+ // cabina abierta
+ ctx.fillStyle='#14151f';ctx.beginPath();ctx.roundRect(-58,-80,116,20,9);ctx.fill();
+ // pasajera rubia (derecha) y conductor (izquierda)
+ ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.ellipse(26,-88,11,14,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#f2bd8a';ctx.beginPath();ctx.arc(25,-83,7.5,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#ff2e93';ctx.beginPath();ctx.arc(31,-95,3.8,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#ffd23f';ctx.fillRect(37,-92,7,14);
+ ctx.fillStyle='#3a2a1c';ctx.beginPath();ctx.arc(-22,-86,8.5,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#f2bd8a';ctx.beginPath();ctx.arc(-22,-81,7.5,0,Math.PI*2);ctx.fill();
+ // parabrisas delantero semitransparente
+ ctx.fillStyle='rgba(155,233,255,.35)';ctx.beginPath();ctx.roundRect(-56,-92,112,10,5);ctx.fill();
+ // retrovisores
+ ctx.fillStyle='#a30f1c';ctx.beginPath();ctx.roundRect(-94,-62,15,9,3);ctx.fill();ctx.beginPath();ctx.roundRect(79,-62,15,9,3);ctx.fill();
+ ctx.restore();
+}
+function draw(){
+ drawSky();
+ const base=Math.floor(engine.position/SEG),pct=(engine.position%SEG)/SEG;
+ const cx=[];let x=0,dx=-(segs[base%segs.length].curve*pct);
+ for(let n=0;n<=DRAW+1;n++){cx[n]=x;x+=dx;dx+=segs[(base+n+1)%segs.length].curve}
+ // carretera de lejos a cerca
+ for(let n=DRAW;n>=1;n--){
+  const s1=segs[(base+n)%segs.length],s2=segs[(base+n+1)%segs.length];
+  const z1=n*SEG-pct*SEG,z2=(n+1)*SEG-pct*SEG;if(z1<30)continue;
+  const p1=projXY(cx[n],s1.y,z1),p2=projXY(cx[n+1],s2.y,z2);
+  if(p1.w<0.3)continue;
+  const rumble=(Math.floor(s1.i/3)%2===0)?'#e8322f':'#ffffff';
+  quad(p1.x-p1.w*1.14,p1.y,p1.x+p1.w*1.14,p1.y,p2.x+p2.w*1.14,p2.y,p2.x-p2.w*1.14,p2.y,rumble);
+  const road=(Math.floor(s1.i/4)%2===0)?'#3c3c49':'#454552';
+  quad(p1.x-p1.w,p1.y,p1.x+p1.w,p1.y,p2.x+p2.w,p2.y,p2.x-p2.w,p2.y,road);
+  for(const sgn of[-1,1]){const lw=p1.w*.012+.5;quad(p1.x+sgn*p1.w*.94-lw,p1.y,p1.x+sgn*p1.w*.94+lw,p1.y,p2.x+sgn*p2.w*.94+lw*.8,p2.y,p2.x+sgn*p2.w*.94-lw*.8,p2.y,'rgba(255,255,255,.55)')}
+  if(Math.floor(s1.i/3)%2===0){const lw=p1.w*.018+.5;for(const k of[-1/3,1/3])quad(p1.x+p1.w*k-lw,p1.y,p1.x+p1.w*k+lw,p1.y,p2.x+p2.w*k+lw*.8,p2.y,p2.x+p2.w*k-lw*.8,p2.y,'rgba(255,255,255,.72)')}
+ }
+ // decoración (lejos a cerca)
+ for(let n=DRAW;n>=1;n--){
+  const seg=segs[(base+n)%segs.length],z=n*SEG-pct*SEG;if(z<1150)continue;
+  const sc=DEPTH/z,hw=sc*ROADW*W/2,py=H/2-sc*(seg.y-CAMH)*H/2;
+  for(const pr of seg.props||[]){const px=W/2+sc*(cx[n]+pr.off*ROADW)*W/2;pr.type==='palm'?drawPalm(px,py,hw):drawBoard(px,py,hw)}
+ }
+ drawGate(null,base,cx,pct);
+ // coches de tráfico (lejos a cerca)
+ const vis=cars.map(c=>({c,n:Math.floor(c.z/SEG)-base,z:c.z-engine.position})).filter(o=>o.n>=1&&o.n<=DRAW&&o.z>1100).sort((a,b)=>b.z-a.z);
+ for(const {c,n,z} of vis){const sc=DEPTH/z,hw=sc*ROADW*W/2,seg=segs[(base+n)%segs.length],px=W/2+sc*(cx[n]+c.offset*ROADW)*W/2,py=H/2-sc*(seg.y-CAMH)*H/2;drawTraffic(px,py,hw*0.24,c.color)}
+ // coche del jugador
+ if(engine.running||engine.over||engine.won)drawPlayerCar();
+ // líneas de velocidad
+ if(engine.speed>MAXSPEED*0.72&&engine.running){ctx.strokeStyle='rgba(255,255,255,.18)';ctx.lineWidth=2;for(let i=0;i<10;i++){const yy=H*0.55+((engine.t*900+i*97)%(H*0.42)),xx=(i*83+((i%2)?60:0))%W;ctx.beginPath();ctx.moveTo(xx,yy);ctx.lineTo(xx+(i%2?4:-4),yy+26);ctx.stroke()}}
+ // avisos
+ for(const p of popups){ctx.globalAlpha=Math.min(1,p.life/p.max*1.6);ctx.font='bold 17px system-ui,sans-serif';ctx.textAlign='center';ctx.strokeStyle='#05060f';ctx.lineWidth=4;ctx.strokeText(p.text,p.x,p.y);ctx.fillStyle=p.color;ctx.fillText(p.text,p.x,p.y)}
+ ctx.globalAlpha=1;
+ if(engine.msgT>0){ctx.fillStyle='rgba(4,7,18,.8)';ctx.beginPath();ctx.roundRect(W/2-220,40,440,30,9);ctx.fill();ctx.fillStyle='#ffe14d';ctx.font='bold 15px system-ui,sans-serif';ctx.textAlign='center';ctx.fillText(engine.msg,W/2,60)}
+ if(engine.shake>0&&engine.running){ctx.fillStyle='rgba(255,60,80,'+(engine.shake*.35)+')';ctx.fillRect(0,0,W,H)}
+}
+function loop(ts){const dt=Math.min(.05,(ts-(engine.last||ts))/1000);engine.last=ts;if(engine.running)update(dt);draw();requestAnimationFrame(loop)}
+window.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'].includes(e.code))e.preventDefault();keys[e.code]=true;if(e.code==='Enter'&&!engine.running&&!document.getElementById('ov').classList.contains('hidden'))start()});
+window.addEventListener('keyup',e=>{keys[e.code]=false});
+window.addEventListener('blur',()=>{keys={}});
+document.querySelectorAll('.tbtn').forEach(b=>{const k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>{keys[k]=false}))});
+document.getElementById('playBtn').onclick=start;document.getElementById('ovB').onclick=start;document.getElementById('rstBtn').onclick=start;
+document.getElementById('muteBtn').onclick=()=>{appState.soundOn=!appState.soundOn;document.getElementById('muteBtn').textContent=appState.soundOn?'Sonido':'Mudo'};
+resetGame();
+requestAnimationFrame(loop);
+</script><footer style='max-width:760px;margin:18px auto 8px;padding:0 12px;font:13px/1.5 system-ui,sans-serif;color:#cfc6ff;text-align:center;opacity:.85'>Diseñado por Juan Guillermo Rivera Berrío con tecnología Claude 5.5 Haiku y asistencia de OpenCode</footer></body></html>

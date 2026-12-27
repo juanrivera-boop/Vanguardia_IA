@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Herramientas y juegos retro emulados</title>
+<style>
+  :root { --bg:#050712; --panel:#0c1226; --border:rgba(0,229,255,.28); --cyan:#00e5ff; --pink:#ff2e93; --gold:#ffbe0b; --text:#eef4ff; --muted:#96a8cc; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; padding:16px; font-family: system-ui, -apple-system, sans-serif; color: var(--text);
+         background: radial-gradient(circle at 80% 0%, #241046, var(--bg) 55%); }
+  .wrap { max-width: 1000px; margin: 0 auto; }
+  h1 { font-size: 1.5rem; color: var(--gold); margin: 10px 0 6px; }
+  p.lead { color: var(--muted); margin: 0 0 16px; font-size: .95rem; }
+  .table-box { background: rgba(12,18,38,.93); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  thead th { background: linear-gradient(90deg, #1b2a6b, #3a1b6b); color: #fff; text-align: left; padding: 12px 14px; font-size: .82rem;
+             letter-spacing: .5px; text-transform: uppercase; border-bottom: 2px solid var(--cyan); white-space: nowrap; }
+  tbody td { padding: 9px 14px; border-bottom: 1px solid rgba(255,255,255,.07); vertical-align: top; }
+  tbody tr:nth-child(even) { background: rgba(255,255,255,.025); }
+  tbody tr:hover { background: rgba(0,229,255,.08); }
+  td.tool { font-weight: 700; color: var(--gold); }
+  td.tool a { color: inherit; text-decoration: none; }
+  td.tool a:hover { color: var(--cyan); text-decoration: underline; }
+  td.year { white-space: nowrap; color: var(--cyan); font-variant-numeric: tabular-nums; }
+  tbody td:empty { color: transparent; }
+  .count { margin: 12px 4px 0; color: var(--muted); font-size: .85rem; }
+  footer { max-width: 1000px; margin: 18px auto 8px; padding: 0 12px; font: 13px/1.5 system-ui, sans-serif; color: #cfc6ff; text-align: center; opacity: .85; }
+  @media (max-width: 600px) { table { font-size: .82rem; } thead th, tbody td { padding: 8px 9px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Herramientas y juegos retro emulados</h1>
+  <p class="lead">Catálogo de las 50 herramientas de la carpeta <code>Herramientas/</code>. Las celdas en blanco indican datos no conocidos.</p>
+  <div class="table-box">
+    <div class="scroll">
+    <table>
+      <thead><tr><th>Nombre de la herramienta</th><th>Juego retro emulado</th><th>Compañía creadora</th><th>Año de lanzamiento</th></tr></thead>
+      <tbody>
+      <tr><td class="tool"><a href="Herramientas/1942_herramienta.html" target="_blank" rel="noopener">1942</a></td><td>1942</td><td>Capcom</td><td class="year">1984</td></tr>
+      <tr><td class="tool"><a href="Herramientas/lunar_lander_herramienta.html" target="_blank" rel="noopener">Alunizaje</a></td><td>Lunar Lander</td><td>Atari</td><td class="year">1979</td></tr>
+      <tr><td class="tool"><a href="Herramientas/artillery_herramienta.html" target="_blank" rel="noopener">Artillería de precisión</a></td><td>Artillería (juego de cañones)</td><td></td><td class="year"></td></tr>
+      <tr><td class="tool"><a href="Herramientas/asteroids_generador.html" target="_blank" rel="noopener">Asteroides Conceptuales</a></td><td>Asteroids</td><td>Atari</td><td class="year">1979</td></tr>
+      <tr><td class="tool"><a href="Herramientas/egg_catcher_herramienta.html" target="_blank" rel="noopener">Atrapaideas</a></td><td>Atrapahuevos (Egg Catcher)</td><td></td><td class="year"></td></tr>
+      <tr><td class="tool"><a href="Herramientas/runner_herramienta.html" target="_blank" rel="noopener">Aventura en la selva</a></td><td>Jungle Hunt / Jungle King</td><td>Taito</td><td class="year">1982</td></tr>
+      <tr><td class="tool"><a href="Herramientas/berzerk_herramienta.html" target="_blank" rel="noopener">Berzerk</a></td><td>Berzerk</td><td>Stern Electronics</td><td class="year">1980</td></tr>
+      <tr><td class="tool"><a href="Herramientas/ice-blocks-herramienta.html" target="_blank" rel="noopener">Bloques de hielo</a></td><td>Bloques de hielo (empujar bloques)</td><td></td><td class="year"></td></tr>
+      <tr><td class="tool"><a href="Herramientas/boulder_dash_herramienta.html" target="_blank" rel="noopener">Boulder Dash</a></td><td>Boulder Dash</td><td>First Star Software</td><td class="year">1984</td></tr>
+      <tr><td class="tool"><a href="Herramientas/burgertime_herramienta.html" target="_blank" rel="noopener">Burger Time</a></td><td>BurgerTime</td><td>Data East</td><td class="year">1982</td></tr>
+      <tr><td class="tool"><a href="Herramientas/Diver_down-herramienta.html" target="_blank" rel="noopener">Buzo explorador</a></td><td>Seaquest</td><td>Activision</td><td class="year">1983</td></tr>
+      <tr><td class="tool"><a href="Herramientas/Tron_generador.html" target="_blank" rel="noopener">Cámara de Láser (Tron)</a></td><td>Tron</td><td>Bally Midway</td><td class="year">1982</td></tr>
+      <tr><td class="tool"><a href="Herramientas/Racer_generador.html" target="_blank" rel="noopener">Carrera Turbo de Datos (Out Run)</a></td><td>Out Run</td><td>Sega</td><td class="year">1986</td></tr>
+      <tr><td class="tool"><a href="Herramientas/pole-position-herramienta.html" target="_blank" rel="noopener">Carrera Turbo de Datos (Pole Position)</a></td><td>Pole Position</td><td>Namco</td><td class="year">1982</td></tr>
+      <tr><td class="tool"><a href="Herramientas/pang_herramienta.html" target="_blank" rel="noopener">Cazador de Esferas</a></td><td>Pang (Buster Bros.)</td><td>Mitchell Corporation</td><td class="year">1989</td></tr>
+      <tr><td class="tool"><a href="Herramientas/choplifter_herramienta.html" target="_blank" rel="noopener">Choplifter</a></td><td>Choplifter</td><td>Broderbund</td><td class="year">1982</td></tr>
+      <tr><td class="tool"><a href="Herramientas/centipede_herramienta.html" target="_blank" rel="noopener">Ciempiés de Datos</a></td><td>Centipede</td><td>Atari</td><td class="year">1981</td></tr>
+      <tr><td class="tool"><a href="Herramientas/crazy_climber_herramienta.html" target="_blank" rel="noopener">Crazy Climber</a></td><td>Crazy Climber</td><td>Nichibutsu</td><td class="year">1980</td></tr>
+      <tr><td class="tool"><a href="Herramientas/Frogger-herramienta.html" target="_blank" rel="noopener">Cruce de Ideas</a></td><td>Frogger</td><td>Konami</td><td class="year">1981</td></tr>
+      <tr><td class="tool"><a href="Herramientas/cross_generador.html" target="_blank" rel="noopener">Cruce Peligroso</a></td><td>Cruce de carretera (estilo Frogger)</td><td></td><td class="year"></td></tr>
+      <tr><td class="tool"><a href="Herramientas/Missile_Comand-Herramienta.html" target="_blank" rel="noopener">Defensa de la base</a></td><td>Missile Command</td><td>Atari</td><td class="year">1980</td></tr>
+      <tr><td class="tool"><a href="Herramientas/defender_herramienta.html" target="_blank" rel="noopener">Defensor del Horizonte</a></td><td>Defender</td><td>Williams Electronics</td><td class="year">1981</td></tr>
+      <tr><td class="tool"><a href="Herramientas/defender2-herramienta.html" target="_blank" rel="noopener">Defensor del Horizonte (2.ª versión)</a></td><td>Defender</td><td>Williams Electronics</td><td class="year">1981</td></tr>
+      <tr><td class="tool"><a href="Herramientas/generador_dig_dug.html" target="_blank" rel="noopener">Dig Dug</a></td><td>Dig Dug</td><td>Namco</td><td class="year">1982</td></tr>
+      <tr><td class="tool"><a href="Herramientas/donkey_kong_herramienta.html" target="_blank" rel="noopener">Donkey Kong</a></td><td>Donkey Kong</td><td>Nintendo</td><td class="year">1981</td></tr>
+      <tr><td class="tool"><a href="Herramientas/river_herramienta.html" target="_blank" rel="noopener">Escuadrón Fluvial</a></td><td>River Raid</td><td>Activision</td><td class="year">1982</td></tr>
+      <tr><td class="tool"><a href="Herramientas/river_raid_herramienta.html" target="_blank" rel="noopener">Escuadrón Fluvial (versión compacta)</a></td><td>River Raid</td><td>Activision</td><td class="year">1982</td></tr>
+      <tr><td class="tool"><a href="Herramientas/columns_generador.html" target="_blank" rel="noopener">Fábrica de Cápsulas</a></td><td>Columns</td><td>Sega</td><td class="year">1990</td></tr>
+      <tr><td class="tool"><a href="Herramientas/galaga_herramienta.html" target="_blank" rel="noopener">Galaxia en Vuelo</a></td><td>Galaga</td><td>Namco</td><td class="year">1981</td></tr>
+      <tr><td class="tool"><a href="Herramientas/moles_herramienta.html" target="_blank" rel="noopener">Golpea topos</a></td><td>Whac-A-Mole</td><td>Bob's Space Racers</td><td class="year">1976</td></tr>
+      <tr><td class="tool"><a href="Herramientas/spaceinvaders_herramienta.html" target="_blank" rel="noopener">Invasores del saber</a></td><td>Space Invaders</td><td>Taito</td><td class="year">1978</td></tr>
+      <tr><td class="tool"><a href="Herramientas/joust_herramienta.html" target="_blank" rel="noopener">Joust</a></td><td>Joust</td><td>Williams Electronics</td><td class="year">1982</td></tr>
+      <tr><td class="tool"><a href="Herramientas/kaboom_herramienta.html" target="_blank" rel="noopener">Kaboom!</a></td><td>Kaboom!</td><td>Activision</td><td class="year">1981</td></tr>
+      <tr><td class="tool"><a href="Herramientas/kangaroo_herramienta.html" target="_blank" rel="noopener">Kangaroo</a></td><td>Kangaroo</td><td>Sun Electronics</td><td class="year">1982</td></tr>
+      <tr><td class="tool"><a href="Herramientas/megamania_herramienta.html" target="_blank" rel="noopener">MegaMania</a></td><td>MegaMania</td><td>Activision</td><td class="year">1982</td></tr>
+      <tr><td class="tool"><a href="Herramientas/moon_patrol_herramienta.html" target="_blank" rel="noopener">Moon Patrol</a></td><td>Moon Patrol</td><td>Irem</td><td class="year">1982</td></tr>
+      <tr><td class="tool"><a href="Herramientas/mrdo_herramienta.html" target="_blank" rel="noopener">Mr. Do!</a></td><td>Mr. Do!</td><td>Universal Entertainment</td><td class="year">1982</td></tr>
+      <tr><td class="tool"><a href="Herramientas/ms_pacman_herramienta.html" target="_blank" rel="noopener">Ms. Pac-Man</a></td><td>Ms. Pac-Man</td><td>Bally Midway</td><td class="year">1981</td></tr>
+      <tr><td class="tool"><a href="Herramientas/tetris_herramienta.html" target="_blank" rel="noopener">Muro del saber</a></td><td>Tetris</td><td></td><td class="year">1984</td></tr>
+      <tr><td class="tool"><a href="Herramientas/out_run_herramienta.html" target="_blank" rel="noopener">Out Run</a></td><td>Out Run</td><td>Sega</td><td class="year">1986</td></tr>
+      <tr><td class="tool"><a href="Herramientas/pacman_herramienta.html" target="_blank" rel="noopener">Pac-Man</a></td><td>Pac-Man</td><td>Namco</td><td class="year">1980</td></tr>
+      <tr><td class="tool"><a href="Herramientas/paperboy_generador_de_versiones.html" target="_blank" rel="noopener">Paperboy</a></td><td>Paperboy</td><td>Atari Games</td><td class="year">1984</td></tr>
+      <tr><td class="tool"><a href="Herramientas/painter_generador.html" target="_blank" rel="noopener">Pintores</a></td><td>Pintores (juego de pintar caminos)</td><td></td><td class="year"></td></tr>
+      <tr><td class="tool"><a href="Herramientas/pipemania_herramienta.html" target="_blank" rel="noopener">Pipe Mania</a></td><td>Pipe Mania</td><td>The Assembly Line</td><td class="year">1989</td></tr>
+      <tr><td class="tool"><a href="Herramientas/breakout_generador.html" target="_blank" rel="noopener">Rompe-Muros del Saber</a></td><td>Breakout</td><td>Atari</td><td class="year">1976</td></tr>
+      <tr><td class="tool"><a href="Herramientas/qbert_herramienta.html" target="_blank" rel="noopener">Salta cubos</a></td><td>Q*bert</td><td>Gottlieb</td><td class="year">1982</td></tr>
+      <tr><td class="tool"><a href="Herramientas/platformer_herramienta.html" target="_blank" rel="noopener">Salto de Plataformas</a></td><td>Bubble Bobble</td><td>Taito</td><td class="year">1986</td></tr>
+      <tr><td class="tool"><a href="Herramientas/tapper_herramienta.html" target="_blank" rel="noopener">Tapper</a></td><td>Tapper</td><td>Bally Midway</td><td class="year">1983</td></tr>
+      <tr><td class="tool"><a href="Herramientas/balloon_herramienta.html" target="_blank" rel="noopener">Vuelo en globo</a></td><td>Balloon Fight</td><td>Nintendo</td><td class="year">1984</td></tr>
+      <tr><td class="tool"><a href="Herramientas/zaxxon_herramienta.html" target="_blank" rel="noopener">Zaxxon</a></td><td>Zaxxon</td><td>Sega</td><td class="year">1982</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+  <p class="count">50 herramientas en total.</p>
+</div>
+<footer>Diseñado por Juan Guillermo Rivera Berrío con tecnología Claude 5.5 Haiku y asistencia de OpenCode</footer>
+</body>
+</html>
