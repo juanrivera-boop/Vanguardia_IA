@@ -34,18 +34,46 @@ aside h3{color:var(--gold);font-size:.95rem}
 <body><div class="wrap">
 <header><div><h1>Out Run · Geografía de España</h1><small>Conduce el descapotable rojo por la costa al atardecer: esquiva el tráfico, no te salgas de la carretera y alcanza cada meta para descubrir un concepto.</small></div><button class="btn-g" id="muteBtn">Sonido</button></header>
 <div class="layout"><div class="card">
-  <div class="hud"><div>Puntos:<strong id="sc">0</strong> &nbsp; Vidas:<strong id="lv">3</strong> &nbsp; Velocidad:<strong id="kmh">0 km/h</strong> &nbsp; Conceptos:<strong id="un">0/10</strong></div><div style="display:flex;gap:6px"><button class="btn" id="playBtn">Jugar</button><button class="btn-g" id="rstBtn">Reiniciar</button></div></div>
-  <div class="stage" id="wrap"><canvas id="game-canvas" width="800" height="520"></canvas><div class="ov" id="ov"><h2 id="ovT">Out Run</h2><p id="ovP">Tema: Geografía de España (10 conceptos).</p><button class="btn" id="ovB">Iniciar</button></div></div>
+  <div class="hud"><div>Puntos:<strong id="sc">0</strong> &nbsp; Vidas:<strong id="lv">3</strong> &nbsp; Velocidad:<strong id="kmh">0 km/h</strong> &nbsp; Conceptos:<strong id="un">0/12</strong></div><div style="display:flex;gap:6px"><button class="btn" id="playBtn">Jugar</button><button class="btn-g" id="rstBtn">Reiniciar</button></div></div>
+  <div class="stage" id="wrap"><canvas id="game-canvas" width="800" height="520"></canvas><div class="ov" id="ov"><h2 id="ovT">Out Run</h2><p id="ovP">Tema: Geografía de España (12 conceptos).</p><button class="btn" id="ovB">Iniciar</button></div></div>
   <div class="touch"><div class="pad"><button class="tbtn" data-k="ArrowLeft">◀</button><button class="tbtn" data-k="ArrowRight">▶</button><button class="tbtn" data-k="ArrowUp" style="border-color:var(--gold)">ACELERAR</button><button class="tbtn" data-k="ArrowDown">FRENAR</button></div><span>←→ girar · ↑ acelerar · ↓ frenar</span></div>
 </div>
 <aside class="card"><h3>Bitácora: Geografía de España</h3><div class="spot"><strong id="spT">Alcanza las metas para descubrir conceptos</strong><p id="spD">Cada meta superada desbloquea una ficha.</p></div><div class="list" id="lst"></div></aside></div></div>
 <script>
-const PACK={"topic":"Geografía de España","cards":[{"title":"Ubicación y bordes","category":"España","fact":"España ocupa la mayor parte de la Península Ibérica y limita al norte con el mar Cantábrico, al oeste con el Atlántico y al este con el Mediterráneo."},{"title":"Penínsulas y mares","category":"Costas","fact":"Además de la península principal, incluye islas y controla amplias áreas marítimas en el entorno del Mediterráneo y el Atlántico."},{"title":"Relieve: mesetas","category":"Relieve","fact":"La Meseta Central es un gran altiplano que organiza el interior de España, con altitudes medias superiores a las de las zonas litorales."},{"title":"Cordillera Cantábrica","category":"Montañas","fact":"La Cordillera Cantábrica recorre el norte interior y actúa como barrera que influye en el clima y las precipitaciones de la franja cantábrica."},{"title":"Pirineos","category":"Montañas","fact":"Los Pirineos forman la frontera natural con Francia y constituyen un sistema montañoso joven con valles y pasos relevantes para las comunicaciones."},{"title":"Sistema Ibérico","category":"Montañas","fact":"El Sistema Ibérico divide y escalona territorios entre el interior y el litoral, afectando rutas, valles y cuencas fluviales."},{"title":"Sierra Morena","category":"Relieve","fact":"La Sierra Morena se extiende entre la Meseta y la Depresión del Guadalquivir, condicionando la transición entre zonas de distinta altura."},{"title":"Depresión del Ebro","category":"Cuencas","fact":"La Depresión del Ebro es una gran zona de relieve bajo recorrida por el río Ebro, con llanuras y terrazas que facilitan la circulación."},{"title":"Cuenca del Guadalquivir","category":"Ríos","fact":"El Guadalquivir atraviesa una depresión con llanuras fértiles, donde el trazado fluvial y las áreas de inundación influyen en el paisaje."},{"title":"División regional climática","category":"Clima","fact":"La variedad de relieves genera distintos climas, desde mediterráneo hasta oceánico, con diferencias en lluvias, temperaturas y estacionalidad."}]};
+const PACK={"topic":"Geografía de España","cards":[{"title":"Posición geográfica","category":"Ubicación","fact":"España está en el suroeste de Europa, entre el Atlántico y el mar Mediterráneo. Su posición influye en un clima con contrastes regionales."},{"title":"Cantos principales","category":"Costas","fact":"La costa atlántica se extiende hacia el noroeste y oeste. La costa mediterránea, con más tramos acantilados y calas, recorre el este y sudeste."},{"title":"Principales sistemas montañosos","category":"Relieve","fact":"Los Pirineos, la Cordillera Cantábrica y los sistemas ibéricos elevan el relieve y condicionan las rutas. Actúan como barreras que afectan lluvias y vientos."},{"title":"Meseta Central","category":"Relieve","fact":"La Meseta Central ocupa gran parte del interior y está rodeada por cordilleras. Su altitud media favorece veranos secos y fríos invernales."},{"title":"Depresión del Ebro","category":"Relieve","fact":"La depresión del Ebro es una cuenca amplia entre montañas. El río Ebro y sus afluentes modelan el paisaje y forman valles fértiles."},{"title":"Valles y ríos","category":"Hidrografía","fact":"Ríos como el Duero, el Tajo y el Guadiana drenan la mayor parte del interior peninsular. Su régimen suele ser irregular, con crecidas estacionales."},{"title":"Cuencas hidrográficas","category":"Hidrografía","fact":"España se organiza en grandes cuencas que conducen el agua a mares diferentes. Esto explica variaciones en disponibilidad hídrica entre regiones."},{"title":"Clima atlántico","category":"Clima","fact":"El clima atlántico se caracteriza por temperaturas moderadas y lluvias relativamente frecuentes. Es común en la mitad norte y zonas cercanas al Atlántico."},{"title":"Clima mediterráneo","category":"Clima","fact":"El clima mediterráneo presenta veranos calurosos y secos, con inviernos más suaves y lluviosos. La estacionalidad influye en paisajes y cultivos."},{"title":"Clima de montaña","category":"Clima","fact":"En áreas montañosas, la altitud reduce las temperaturas y aumenta la variedad de precipitaciones. Se forman gradientes que cambian la vegetación con la altura."},{"title":"Ecosistemas peninsulares","category":"Naturaleza","fact":"La diversidad de relieves y climas sostiene ecosistemas como bosques, matorrales mediterráneos y zonas de alta montaña. Estas diferencias se reflejan en la fauna y la flora locales."},{"title":"Organización regional","category":"División territorial","fact":"España se divide en comunidades autónomas, cada una con competencias en materias como educación y cultura. Esta estructura facilita la gestión territorial y el desarrollo regional."}]};
 const appState={topic:PACK.topic,cards:PACK.cards,unlocked:new Set(),spotlightIdx:-1,soundOn:true};
 const AudioFX=(()=>{let c=null;function ctx_(){if(!c){const A=window.AudioContext||window.webkitAudioContext;if(A)c=new A()}if(c&&c.state==='suspended')c.resume().catch(()=>{});return c}
 function beep(f,d=.08,t='square',v=.06,delay=0){if(!appState.soundOn)return;const a=ctx_();if(!a)return;const s=a.currentTime+delay,o=a.createOscillator(),g=a.createGain();o.type=t;o.frequency.setValueAtTime(f,s);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(a.destination);o.start(s);o.stop(s+d+.02)}
 function noise(d,v){if(!appState.soundOn)return;const a=ctx_();if(!a)return;const len=a.sampleRate*d|0,buf=a.createBuffer(1,len,a.sampleRate),data=buf.getChannelData(0);for(let i=0;i<len;i++)data[i]=(Math.random()*2-1)*(1-i/len);const s=a.createBufferSource(),g=a.createGain();g.gain.value=v;s.buffer=buf;s.connect(g);g.connect(a.destination);s.start()}
-return{crash(){noise(.35,.24);beep(140,.25,'sawtooth',.09)},meta(){[523,659,784].forEach((f,i)=>beep(f,.11,'triangle',.07,i*.08))},unlock(){beep(523,.07);beep(880,.13,'triangle',.07,.065)},win(){[523,659,784,1046].forEach((f,i)=>beep(f,.14,'square',.07,i*.09))},gameover(){[320,240,170].forEach((f,i)=>beep(f,.18,'sawtooth',.07,i*.11))}}})();
+let out,eg,ef,o1,o2,rg,step=0,next=0,music=true;
+const hz=n=>440*Math.pow(2,(n-69)/12);
+function init(){const a=ctx_();if(!a||out)return a;
+ out=a.createGain();out.connect(a.destination);
+ eg=a.createGain();eg.gain.value=0;ef=a.createBiquadFilter();ef.type='lowpass';ef.connect(eg);eg.connect(out);
+ o1=a.createOscillator();o1.type='sawtooth';o2=a.createOscillator();o2.type='square';o1.connect(ef);o2.connect(ef);o1.start();o2.start();
+ const buf=a.createBuffer(1,a.sampleRate,a.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+ const n=a.createBufferSource();n.buffer=buf;n.loop=true;const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=600;rg=a.createGain();rg.gain.value=0;n.connect(f);f.connect(rg);rg.connect(out);n.start();return a}
+function tone(n,t,d,type,v){const a=c,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=hz(n);g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(out);o.start(t);o.stop(t+d+.02)}
+// composición original: pop latino-fusión, 8 compases
+const ROOT=[41,40,38,43,41,45,46,48],CH=[[65,69,72,76],[64,67,71,74],[62,65,69,72],[65,67,71,74],[65,69,72,76],[64,67,69,72],[65,69,70,74],[64,67,70,72]];
+const LEAD=['72 . 76 . 81 . 79 76 . . 72 . 74 76 . .','74 . . 71 . 74 76 . 79 . . . 76 . . .','77 . 76 . 74 . 72 . . 69 . 72 . . 74 .','74 . . . 79 . 77 . 74 . 71 . . . . .','81 . . 79 . 76 . 79 81 . 84 . . . . .','83 . 81 . 79 . 76 . . . 72 . 76 . . .','77 . 81 . 82 . 81 . 77 . . 74 . . 77 .','76 . . . 79 . 82 . 84 . . . . . . .'].map(x=>x.split(' '));
+function play(i,t){const bar=(i>>4)%8,s=i%16,k=ROOT[bar];
+ if([0,3,6,8,11,14].includes(s))tone(k+([3,11].includes(s)?12:s===6||s===14?7:0),t,.17,'triangle',.11);
+ if([2,5,10,13].includes(s))CH[bar].forEach(n=>tone(n,t,.13,'square',.009));
+ const m=LEAD[bar][s];if(m!=='.'){tone(+m,t,.26,'square',.028);tone(+m+.12,t,.26,'sawtooth',.012)}
+ if(s%8===0||s===10)tone(36,t,.1,'sine',.18);
+ if(s%8===4){tone(55,t,.07,'triangle',.07);tone(98,t,.03,'square',.012)}
+ if(s%2===0)tone(120,t,.02,'square',s%4===2?.008:.004)}
+return{start:init,pause(h){if(out)h?c.suspend():c.resume()},toggleMusic(){return music=!music},
+ tick(run,v,off,steer){if(!out)return;const t=c.currentTime,on=appState.soundOn&&run;
+  out.gain.setTargetAtTime(appState.soundOn?1:0,t,.02);
+  const gear=Math.min(3,Math.floor(v*4)),r=v*4-gear,f=42+gear*9+r*55;
+  o1.frequency.setTargetAtTime(f,t,.04);o2.frequency.setTargetAtTime(f*.502,t,.04);ef.frequency.setTargetAtTime(250+v*1100,t,.05);
+  eg.gain.setTargetAtTime(on?.045+v*.03:0,t,.08);
+  rg.gain.setTargetAtTime(on?(off&&v>.1?.18:Math.abs(steer)>.6&&v>.7?.06:v*v*.025):0,t,.05);
+  if(!on||!music){next=0;return}
+  if(next<t)next=t+.05;while(next<t+.2){play(step++,next);next+=60/124/4}},
+crash(){noise(.35,.24);beep(140,.25,'sawtooth',.09)},meta(){[523,659,784].forEach((f,i)=>beep(f,.11,'triangle',.07,i*.08))},unlock(){beep(523,.07);beep(880,.13,'triangle',.07,.065)},win(){[523,659,784,1046].forEach((f,i)=>beep(f,.14,'square',.07,i*.09))},gameover(){[320,240,170].forEach((f,i)=>beep(f,.18,'sawtooth',.07,i*.11))}}})();
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const canvas=document.getElementById('game-canvas'),ctx=canvas.getContext('2d');
 const W=800,H=520,SEG=200,DRAW=90,ROADW=2000,CAMH=1000,DEPTH=0.84,MAXSPEED=12000,CP_STEP=84000,TRACK_SEGS=7200;
@@ -78,7 +106,7 @@ function resetGame(){
  buildTrack();cars=[];for(let i=0;i<16;i++)cars.push(spawnCar(5000+Math.random()*95000));
  document.getElementById('spT').textContent='Alcanza las metas para descubrir conceptos';document.getElementById('spD').textContent='Cada meta superada desbloquea una ficha.';renderJournal();updateHUD();document.getElementById('kmh').textContent='0 km/h';
 }
-function start(){resetGame();engine.running=true;engine.last=0;document.getElementById('ov').classList.add('hidden')}
+function start(){resetGame();engine.running=true;engine.last=0;AudioFX.start();document.getElementById('ov').classList.add('hidden')}
 function crash(){
  if(engine.invul>0||!engine.running)return;engine.lives--;engine.invul=1.8;engine.speed=MAXSPEED*0.2;engine.shake=.45;AudioFX.crash();spawnPopup(W/2+engine.playerX*90,H-150,'¡CHOQUE!','#ff5c7a');flash('¡Choque! Cuidado con el tráfico');updateHUD();
  if(engine.lives<=0){engine.running=false;engine.over=true;AudioFX.gameover();showOverlay('Fin de la partida',`Llegaste a ${appState.unlocked.size}/${appState.cards.length} metas sobre "${appState.topic}". Puntuación: ${engine.score}.`,'Reintentar')}
@@ -103,7 +131,7 @@ function update(dt){
  // tráfico
  for(const c of cars){c.z+=c.speed*dt;if(c.z<engine.position-1500||c.z>engine.position+140000){const n=spawnCar(engine.position+25000+Math.random()*70000);c.z=n.z;c.offset=n.offset;c.speed=n.speed;c.color=n.color}}
  if(engine.invul<=0){
-  for(const c of cars){const dz=c.z-engine.position;if(dz>-40&&dz<560&&Math.abs(c.offset-engine.playerX)<0.5){crash();if(!engine.running)return;c.z=engine.position-2500;break}}
+  for(const c of cars){const dz=c.z-engine.position;if(dz>-40&&dz<560&&Math.abs(c.offset-engine.playerX)<0.3){crash();if(!engine.running)return;c.z=engine.position-2500;break}}
  }
  // metas
  while(appState.unlocked.size<appState.cards.length&&engine.position>=(appState.unlocked.size+1)*CP_STEP){engine.score+=300;updateHUD();flash('¡Meta '+(appState.unlocked.size+1)+' alcanzada! +300');AudioFX.meta();unlockNext();if(!engine.running)return}
@@ -164,46 +192,63 @@ function drawGate(n,base,cx,pct){
  ctx.strokeStyle='#ff2e93';ctx.lineWidth=Math.max(1.5,hw*.05);ctx.stroke();
  ctx.fillStyle='#9dffd9';ctx.font='bold '+Math.max(6,hw*.28)+'px system-ui,sans-serif';ctx.textAlign='center';ctx.fillText('META '+(appState.unlocked.size+1),(lx+rx)/2,top-hw*.05);
 }
+const poly=(c,p)=>{ctx.fillStyle=c;ctx.beginPath();p.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();ctx.fill()};
+const oval=(c,x,y,rx,ry,r=0)=>{ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,rx,ry,r,0,Math.PI*2);ctx.fill()};
+const limb=(c,w,p)=>{ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineCap=ctx.lineJoin='round';ctx.beginPath();p.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.stroke()};
+const lin=(y1,y2,...c)=>{const g=ctx.createLinearGradient(0,y1,0,y2);c.forEach((k,i)=>g.addColorStop(i/(c.length-1),k));return g};
+function drawPeople(){
+ const t=engine.t,v=engine.speed/MAXSPEED,s=engine.steer||0,hit=engine.shake>0,skin='#e8a877';
+ // conductor: chaqueta de jean, gafas, brazos al volante
+ const dx=-28+s*4;
+ limb('#2f5f9e',9,[[dx-14,-86],[dx-24,-76],[dx-8+s*7,-70]]);limb('#2f5f9e',9,[[dx+14,-86],[dx+23,-76],[dx+9+s*7,-70]]);
+ poly(lin(-98,-64,'#5b93d6','#2b5590'),[[dx-19,-64],[dx-16,-88],[dx-7,-95],[dx+7,-95],[dx+16,-88],[dx+19,-64]]);
+ limb('#dbe9fb',2,[[dx-9,-93],[dx,-86],[dx+9,-93]]);limb('#24477a',1.5,[[dx,-86],[dx,-68]]);
+ oval(skin,dx,-97,5,6);const hx=dx+s*3;oval(skin,hx,-108,10,11);oval(skin,hx-10,-107,2.5,3.5);oval(skin,hx+10,-107,2.5,3.5);
+ oval('#4a2c17',hx,-112,11.5,10);oval('#7a4a26',hx-3,-117,6,3,-.3);
+ for(let i=0;i<3;i++)limb('#4a2c17',4,[[hx-6+i*6,-118],[hx-9+i*6-v*7,-121+Math.sin(t*22+i)*2*v]]);
+ limb('#111',2,[[hx-11,-108],[hx-8,-109]]);limb('#111',2,[[hx+8,-109],[hx+11,-108]]);
+ // acompañante: melena al viento, mira hacia atrás y saluda
+ const px=28+s*5,py=hit?-3:0;
+ for(let i=0;i<7;i++){const w=Math.sin(t*14+i*.9)*4*v,L=14+v*24;
+  limb(['#f7b92e','#ffd65a','#ffe89a'][i%3],6,[[px-2,-116+i*2+py],[px+12+L*.5,-116+i*4+w+(1-v)*12+py],[px+12+L,-112+i*4-w+(1-v)*22+py]])}
+ poly(lin(-96,-64,'#ff6fb1','#d9206f'),[[px-15,-64],[px-12,-86],[px-6,-93],[px+6,-93],[px+12,-86],[px+15,-64]]);
+ oval(skin,px,-96,4,6);const fy=-106+py;oval(skin,px,fy,9.5,10.5);
+ oval('#ffcc3d',px+1,fy-4,11.5,9);oval(skin,px-2,fy+2,8,8);oval('#ffe27a',px-3,fy-8,8,4,-.35);
+ oval('#2a1a12',px-5,fy,1.3,hit?2.4:1.6);oval('#2a1a12',px+2,fy,1.3,hit?2.4:1.6);
+ if(hit)oval('#7a1024',px-1.5,fy+6,2.5,3);else limb('#c2264a',1.8,[[px-4,fy+5],[px-1.5,fy+7],[px+1,fy+5]]);
+ limb('#ff2e93',3,[[px-8,fy-6],[px+9,fy-7]]);oval('#fff',px+9,fy+6,1.8,1.8);
+ if(hit||v>.6){const w=Math.sin(t*9)*5;for(const k of hit?[-1,1]:[1]){limb(skin,5,[[px+k*11,-86],[px+k*24,-100],[px+k*24+w,-119]]);oval(skin,px+k*24+w,-122,3.5,4.5)}}
+ else limb(skin,5,[[px+11,-86],[px+22,-74],[px+32,-70]]);
+}
 function drawPlayerCar(){
- const off=Math.abs(engine.playerX)>1.08;const bob=off?Math.sin(engine.t*46)*2.2:Math.sin(engine.t*30)*.8*(engine.speed/MAXSPEED);
- const x=W/2+engine.playerX*W*0.135+(engine.shake>0?(Math.random()-.5)*8:0),y=H-28+bob;
- ctx.save();ctx.translate(x,y);ctx.rotate(engine.steer*0.055+(off?(Math.random()-.5)*.04:0));
+ const off=Math.abs(engine.playerX)>1.08,v=engine.speed/MAXSPEED,s=engine.steer||0;
+ const bob=off?Math.sin(engine.t*46)*2.2:Math.sin(engine.t*30)*.8*v;
+ ctx.save();ctx.translate(W/2+engine.playerX*W*0.135+(engine.shake>0?(Math.random()-.5)*8:0),H-24+bob);ctx.rotate(s*0.05);ctx.scale(1.12,1.12);
  if(engine.invul>0&&Math.floor(engine.invul*14)%2===0)ctx.globalAlpha=.45;
- // sombra
- ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(0,3,94,12,0,0,Math.PI*2);ctx.fill();
- // ruedas
- ctx.fillStyle='#12131c';ctx.beginPath();ctx.roundRect(-86,-30,30,30,7);ctx.fill();ctx.beginPath();ctx.roundRect(56,-30,30,30,7);ctx.fill();
- // alerón trasero
- ctx.fillStyle='#a30f1c';ctx.beginPath();ctx.roundRect(-82,-74,164,8,4);ctx.fill();ctx.fillRect(-74,-70,7,12);ctx.fillRect(67,-70,7,12);
+ oval('rgba(0,0,0,.42)',0,2,108,13);
+ if(off&&v>.1)for(let i=0;i<10;i++){const k=(engine.t*3+i*.1)%1;oval(`rgba(214,170,110,${.6*(1-k)})`,(i%2?1:-1)*(78+k*40),-4-k*26,4+k*10,4+k*8)}
+ for(const x of[-96,62]){ctx.fillStyle='#101118';ctx.beginPath();ctx.roundRect(x,-36,34,38,8);ctx.fill();for(let i=0;i<4;i++){ctx.fillStyle='#2c2e3b';ctx.fillRect(x+3,-32+((i*9+engine.position/40)%32),28,2)}}
+ // habitáculo y asientos, ocupantes
+ poly('#1a1016',[[-66,-58],[-54,-80],[54,-80],[66,-58]]);
+ for(const x of[-28,28]){ctx.fillStyle='#d9b48a';ctx.beginPath();ctx.roundRect(x-21,-84,42,28,10);ctx.fill()}
+ drawPeople();
  // carrocería
- ctx.fillStyle='#d61f2c';ctx.beginPath();ctx.roundRect(-80,-62,160,48,12);ctx.fill();
- ctx.fillStyle='#ef3a44';ctx.beginPath();ctx.roundRect(-74,-60,148,16,8);ctx.fill();
- // pilotos
- ctx.fillStyle='#ff3b3b';ctx.beginPath();ctx.roundRect(-74,-46,28,9,3);ctx.fill();ctx.beginPath();ctx.roundRect(46,-46,28,9,3);ctx.fill();
- ctx.fillStyle='rgba(255,255,255,.55)';ctx.fillRect(-70,-43,10,3);ctx.fillRect(50,-43,10,3);
- // banda y parachoques
- ctx.fillStyle='#ffd400';ctx.fillRect(-66,-33,132,3);
- ctx.fillStyle='#23242f';ctx.beginPath();ctx.roundRect(-62,-28,124,12,5);ctx.fill();
- ctx.fillStyle='#fff';ctx.fillRect(-18,-26,36,8);ctx.fillStyle='#111';ctx.font='bold 8px system-ui,sans-serif';ctx.textAlign='center';ctx.fillText('OUTRUN',0,-19.5);
- // cabina abierta
- ctx.fillStyle='#14151f';ctx.beginPath();ctx.roundRect(-58,-80,116,20,9);ctx.fill();
- // pasajera rubia (derecha) y conductor (izquierda)
- ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.ellipse(26,-88,11,14,0,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#f2bd8a';ctx.beginPath();ctx.arc(25,-83,7.5,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#ff2e93';ctx.beginPath();ctx.arc(31,-95,3.8,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#ffd23f';ctx.fillRect(37,-92,7,14);
- ctx.fillStyle='#3a2a1c';ctx.beginPath();ctx.arc(-22,-86,8.5,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#f2bd8a';ctx.beginPath();ctx.arc(-22,-81,7.5,0,Math.PI*2);ctx.fill();
- // parabrisas delantero semitransparente
- ctx.fillStyle='rgba(155,233,255,.35)';ctx.beginPath();ctx.roundRect(-56,-92,112,10,5);ctx.fill();
- // retrovisores
- ctx.fillStyle='#a30f1c';ctx.beginPath();ctx.roundRect(-94,-62,15,9,3);ctx.fill();ctx.beginPath();ctx.roundRect(79,-62,15,9,3);ctx.fill();
+ poly(lin(-66,-10,'#ff6a5c','#e3202f','#8d0715'),[[-98,-22],[-94,-52],[-74,-66],[-52,-62],[52,-62],[74,-66],[94,-52],[98,-22],[88,-10],[-88,-10]]);
+ limb('rgba(255,255,255,.75)',2,[[-90,-53],[-73,-63],[-52,-59],[52,-59],[73,-63],[90,-53]]);
+ ctx.fillStyle='#17131b';ctx.beginPath();ctx.roundRect(-84,-48,168,19,4);ctx.fill();
+ const brake=keys.ArrowDown||keys.KeyS;
+ for(const x of[-80,-64,-48,34,50,66]){ctx.fillStyle=brake?'#ff8a70':'#c81e2a';ctx.fillRect(x,-45,13,13)}
+ for(let i=0;i<4;i++){ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(-84,-44+i*4,168,1.3)}
+ ctx.fillStyle='#f4f1e6';ctx.fillRect(-22,-45,44,13);ctx.fillStyle='#14202e';ctx.font='bold 9px system-ui,sans-serif';ctx.textAlign='center';ctx.fillText('COSTA 86',0,-35.5);
+ poly('#20212b',[[-90,-22],[90,-22],[84,-8],[-84,-8]]);
+ for(const x of[-54,-40,40,54]){oval('#c9ced8',x,-14,6,5);oval('#0b0b10',x,-14,3.5,3)}
+ for(const k of[-1,1]){poly('#c9141f',[[k*86,-62],[k*106,-72],[k*110,-62],[k*90,-55]]);oval('#9be9ff',k*101,-65,6,3,k*-.3)}
  ctx.restore();
 }
 function draw(){
  drawSky();
  const base=Math.floor(engine.position/SEG),pct=(engine.position%SEG)/SEG;
- const cx=[];let x=0,dx=-(segs[base%segs.length].curve*pct);
+ const cx=[];let x=-engine.playerX*(ROADW-W*0.135/((H/2-24)/(CAMH*H/2)*W/2)),dx=-(segs[base%segs.length].curve*pct);
  for(let n=0;n<=DRAW+1;n++){cx[n]=x;x+=dx;dx+=segs[(base+n+1)%segs.length].curve}
  // carretera de lejos a cerca
  for(let n=DRAW;n>=1;n--){
@@ -238,13 +283,16 @@ function draw(){
  if(engine.msgT>0){ctx.fillStyle='rgba(4,7,18,.8)';ctx.beginPath();ctx.roundRect(W/2-220,40,440,30,9);ctx.fill();ctx.fillStyle='#ffe14d';ctx.font='bold 15px system-ui,sans-serif';ctx.textAlign='center';ctx.fillText(engine.msg,W/2,60)}
  if(engine.shake>0&&engine.running){ctx.fillStyle='rgba(255,60,80,'+(engine.shake*.35)+')';ctx.fillRect(0,0,W,H)}
 }
-function loop(ts){const dt=Math.min(.05,(ts-(engine.last||ts))/1000);engine.last=ts;if(engine.running)update(dt);draw();requestAnimationFrame(loop)}
+function loop(ts){const dt=Math.min(.05,(ts-(engine.last||ts))/1000);engine.last=ts;if(engine.running)update(dt);AudioFX.tick(engine.running,engine.speed/MAXSPEED,Math.abs(engine.playerX)>1.08,engine.steer||0);draw();requestAnimationFrame(loop)}
 window.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'].includes(e.code))e.preventDefault();keys[e.code]=true;if(e.code==='Enter'&&!engine.running&&!document.getElementById('ov').classList.contains('hidden'))start()});
 window.addEventListener('keyup',e=>{keys[e.code]=false});
 window.addEventListener('blur',()=>{keys={}});
 document.querySelectorAll('.tbtn').forEach(b=>{const k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>{keys[k]=false}))});
 document.getElementById('playBtn').onclick=start;document.getElementById('ovB').onclick=start;document.getElementById('rstBtn').onclick=start;
 document.getElementById('muteBtn').onclick=()=>{appState.soundOn=!appState.soundOn;document.getElementById('muteBtn').textContent=appState.soundOn?'Sonido':'Mudo'};
+const mb=document.getElementById('muteBtn'),mu=mb.cloneNode();mu.id='musicBtn';mu.textContent='Música: sí';mb.after(mu);
+mu.onclick=()=>{mu.textContent=AudioFX.toggleMusic()?'Música: sí':'Música: no';mu.blur()};
+document.addEventListener('visibilitychange',()=>{AudioFX.pause(document.hidden)});
 resetGame();
 requestAnimationFrame(loop);
 </script><footer style='max-width:760px;margin:18px auto 8px;padding:0 12px;font:13px/1.5 system-ui,sans-serif;color:#cfc6ff;text-align:center;opacity:.85'>Diseñado por Juan Guillermo Rivera Berrío con tecnología Claude 5.5 Haiku y asistencia de OpenCode</footer></body></html>
