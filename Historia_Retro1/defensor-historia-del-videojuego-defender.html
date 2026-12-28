@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Defensor del Horizonte · Historia del videojuego Defender</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap');
+*{box-sizing:border-box}
+body{margin:0;padding:14px 0;background:#050014;color:#fff;font-family:'Orbitron',sans-serif;overflow-x:hidden;display:flex;flex-direction:column;gap:10px;justify-content:center;align-items:center;min-height:100vh;background-image:radial-gradient(circle at 20% 20%,rgba(255,0,127,.14) 0%,transparent 45%),radial-gradient(circle at 80% 80%,rgba(0,255,255,.14) 0%,transparent 45%),radial-gradient(circle at 50% 50%,#1a0033 0%,#050014 100%)}
+#gameContainer{position:relative;width:800px;max-width:96vw;aspect-ratio:4/3;box-shadow:0 0 32px rgba(255,0,255,.45),0 0 64px rgba(0,255,255,.25);border:2px solid #ff00ff;border-radius:12px;overflow:hidden;background:#050014}
+#gameContainer::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.11) 0px,rgba(0,0,0,.11) 1px,transparent 1px,transparent 3px);z-index:8;opacity:.45}
+canvas{display:block;width:100%;height:100%;background:#000;touch-action:none}
+.ui-overlay{position:absolute;top:0;left:0;width:100%;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;pointer-events:none;z-index:10}
+.hud-group{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.stat-box{background:rgba(8,0,26,.72);border:1px solid rgba(0,255,255,.7);padding:6px 12px;border-radius:6px;text-shadow:0 0 6px rgba(0,255,255,.7);font-size:12px;letter-spacing:1px;backdrop-filter:blur(6px)}
+.stat-box span{color:#ffd700;text-shadow:0 0 8px #ffd700;font-weight:bold}
+.lives-icons{letter-spacing:2px;color:#ff4081!important;text-shadow:0 0 8px #ff007f!important}
+.audio-controls{display:flex;gap:6px;pointer-events:all}
+.audio-btn{background:rgba(8,0,26,.78);border:1px solid rgba(255,0,255,.7);color:#fff;padding:6px 10px;border-radius:6px;font-family:'Orbitron',sans-serif;font-size:11px;cursor:pointer;transition:all .2s}
+.audio-btn:hover{background:rgba(255,0,255,.25);box-shadow:0 0 12px rgba(255,0,255,.5)}
+.audio-btn.muted{opacity:.5;border-color:#666;color:#aaa}
+.menu-screen{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(25,0,52,.78) 0%,rgba(5,0,20,.92) 100%);display:flex;flex-direction:column;justify-content:center;align-items:center;z-index:20;backdrop-filter:blur(4px);padding:20px;text-align:center}
+.menu-screen.hidden{display:none}
+.title{font-size:clamp(22px,4vw,34px);font-weight:900;color:#0ff;text-shadow:0 0 12px #0ff,0 0 28px rgba(0,255,255,.65);margin-bottom:6px;letter-spacing:1.5px}
+.subtitle{font-size:clamp(14px,2.4vw,19px);color:#ffd700;text-shadow:0 0 10px rgba(255,215,0,.7);margin-bottom:18px}
+.btn{pointer-events:all;background:rgba(255,0,255,.14);border:2px solid #ff00ff;border-radius:6px;color:#fff;padding:12px 32px;font-family:'Orbitron',sans-serif;font-size:15px;font-weight:bold;cursor:pointer;text-transform:uppercase;letter-spacing:2px;transition:all .25s;box-shadow:0 0 14px rgba(255,0,255,.6);margin:8px}
+.btn:hover{background:#ff00ff;color:#000;box-shadow:0 0 24px #ff00ff}
+.controls-info{margin-top:16px;font-size:11px;color:#bbb;text-align:center;line-height:1.8}
+.controls-info kbd{background:rgba(20,5,45,.9);border:1px solid rgba(0,255,255,.45);padding:2px 6px;border-radius:4px;color:#0ff}
+#bitacoraPanel{position:absolute;bottom:12px;left:12px;width:min(260px,46%);background:rgba(8,0,26,.8);border:1px solid rgba(255,215,0,.8);border-radius:8px;padding:9px 11px;z-index:10;pointer-events:none;box-shadow:0 0 16px rgba(255,215,0,.2);backdrop-filter:blur(6px)}
+#bitacoraPanel h3{margin:0 0 6px;font-size:11px;color:#ffd700;border-bottom:1px solid rgba(255,215,0,.5);padding-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#conceptList{list-style:none;padding:0;margin:0;font-size:10.5px;color:#e0f7fa;max-height:125px;overflow-y:auto}
+#conceptList li{padding:2.5px 0;border-bottom:1px dashed rgba(255,255,255,.1);display:flex;align-items:center}
+#conceptList li::before{content:'◆';color:#0ff;margin-right:7px;font-size:11px}
+#conceptList li.locked{color:#666;font-style:italic}
+#conceptList li.locked::before{content:'◇';color:#555}
+#conceptList li.just-unlocked{color:#ffd700;text-shadow:0 0 6px rgba(255,215,0,.8)}
+#endConceptsBox{pointer-events:all;width:min(560px,94%);background:rgba(8,0,26,.85);border:1px solid rgba(255,215,0,.75);border-radius:10px;padding:12px 14px;margin:0 0 14px;box-shadow:0 0 20px rgba(255,215,0,.18);text-align:left}
+#endConceptsBox h3{margin:0 0 8px;font-size:12px;color:#ffd700;text-shadow:0 0 6px rgba(255,215,0,.65);border-bottom:1px solid rgba(255,215,0,.4);padding-bottom:5px;letter-spacing:.8px;text-align:center}
+#endConceptsList{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;max-height:165px;overflow-y:auto;font-size:11px}
+#endConceptsList li{background:rgba(0,255,255,.08);border:1px solid rgba(0,255,255,.45);border-radius:6px;padding:6px 8px;color:#e0f7fa;display:flex;align-items:center;gap:6px;line-height:1.25}
+#endConceptsList li::before{content:'◆';color:#ffd700;font-size:10px;flex-shrink:0}
+#endConceptsEmpty{font-size:11.5px;color:#aaa;font-style:italic;text-align:center;margin:6px 0 2px}
+#endConceptsMissing{font-size:11px;color:#c7d2fe;text-align:center;margin:8px 0 0;opacity:.85}
+#touchControls{position:absolute;bottom:12px;right:12px;display:none;gap:8px;z-index:12;pointer-events:all}
+@media(pointer:coarse),(max-width:720px){#touchControls{display:flex}}
+.touch-btn{width:48px;height:48px;border-radius:50%;border:1.5px solid rgba(0,255,255,.75);background:rgba(10,0,35,.7);color:#0ff;font-size:18px;font-family:'Orbitron',sans-serif;display:flex;align-items:center;justify-content:center;user-select:none}
+.touch-btn.fire{border-color:#ff00ff;color:#ff00ff;background:rgba(255,0,255,.18);font-size:13px;font-weight:700}
+</style>
+</head>
+<body>
+<div id="gameContainer">
+  <canvas id="gameCanvas" width="800" height="600"></canvas>
+  <div class="ui-overlay">
+    <div class="hud-group">
+      <div class="stat-box">PUNTOS: <span id="score">0</span></div>
+      <div class="stat-box">VIDAS: <span id="lives" class="lives-icons">♥♥♥</span></div>
+      <div class="stat-box">CONCEPTOS: <span id="conceptsCount">0</span>/<span id="conceptsTotal"></span></div>
+    </div>
+    <div class="audio-controls">
+      <button type="button" id="btnToggleMusic" class="audio-btn">🎵 MÚSICA</button>
+      <button type="button" id="btnToggleSfx" class="audio-btn">🔊 SFX</button>
+    </div>
+  </div>
+  <div id="bitacoraPanel"><h3 id="bitacoraTitle"></h3><ul id="conceptList"></ul></div>
+  <div id="touchControls">
+    <button type="button" class="touch-btn" id="touchLeft">◀</button>
+    <button type="button" class="touch-btn" id="touchRight">▶</button>
+    <button type="button" class="touch-btn fire" id="touchFire">⚡</button>
+  </div>
+  <div id="startMenu" class="menu-screen">
+    <div class="title" id="gameTitle"></div>
+    <div class="subtitle" id="gameSubtitle"></div>
+    <p id="gameDesc" style="max-width:500px;text-align:center;color:#c7d2fe;font-size:13px;line-height:1.5;margin-bottom:18px"></p>
+    <button class="btn" id="btnStart">▶ Iniciar Misión</button>
+    <div class="controls-info"><kbd>◀</kbd> <kbd>▲</kbd> <kbd>▼</kbd> <kbd>▶</kbd> Mover &nbsp;|&nbsp; <kbd>ESPACIO</kbd> Disparar &nbsp;|&nbsp; <kbd>M</kbd> Música &nbsp;|&nbsp; <kbd>S</kbd> SFX</div>
+  </div>
+  <div id="endMenu" class="menu-screen hidden">
+    <div class="title" id="endTitle">MISIÓN FALLIDA</div>
+    <div class="subtitle" id="endSubtitle"></div>
+    <div id="endStats" style="font-size:13px;color:#e0f7fa;margin-bottom:12px"></div>
+    <div id="endConceptsBox"><h3 id="endConceptsTitle">📖 Conceptos obtenidos</h3><ul id="endConceptsList"></ul><div id="endConceptsEmpty" class="hidden">Aún no rescataste conceptos en esta misión.</div><div id="endConceptsMissing" class="hidden"></div></div>
+    <button class="btn" id="btnRestart">↻ Reintentar</button>
+  </div>
+</div>
+<script>
+class SynthAudioEngine {
+        constructor() {
+            this.ctx = null;
+            this.musicGain = null;
+            this.sfxGain = null;
+            this.noiseBuffer = null;
+            this.musicEnabled = true;
+            this.sfxEnabled = true;
+            this.isPlayingMusic = false;
+            this.schedulerTimer = null;
+            this.stepIndex = 0;
+            this.nextNoteTime = 0;
+            this.bpm = 112;
+            this.stepDuration = 60 / this.bpm / 2; // Corcheas
+            this.intensity = 'menu'; // 'menu' | 'playing'
+
+            // Progresión synthwave épica: Am - F - C - G
+            this.chords = [
+                { root: 110.00, notes: [220.00, 261.63, 329.63, 440.00], arp: [440.00, 523.25, 659.25, 523.25, 440.00, 659.25, 523.25, 493.88] }, // Am
+                { root: 87.31,  notes: [174.61, 220.00, 261.63, 349.23], arp: [349.23, 440.00, 523.25, 440.00, 349.23, 523.25, 440.00, 392.00] }, // F
+                { root: 130.81, notes: [261.63, 329.63, 392.00, 523.25], arp: [523.25, 659.25, 783.99, 659.25, 523.25, 783.99, 659.25, 587.33] }, // C
+                { root: 98.00,  notes: [196.00, 246.94, 293.66, 392.00], arp: [392.00, 493.88, 587.33, 493.88, 392.00, 587.33, 493.88, 440.00] }  // G
+            ];
+            this.melodyPattern = [
+                659.25, 0, 523.25, 0, 440.00, 0, 523.25, 659.25,
+                698.46, 0, 659.25, 0, 523.25, 0, 440.00, 0,
+                523.25, 0, 659.25, 0, 783.99, 0, 659.25, 523.25,
+                587.33, 0, 493.88, 0, 392.00, 0, 493.88, 0
+            ];
+        }
+
+        ensureContext() {
+            if (!this.ctx) {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return false;
+                this.ctx = new AudioCtx();
+
+                this.musicGain = this.ctx.createGain();
+                this.musicGain.gain.value = this.musicEnabled ? 0.34 : 0;
+                this.musicGain.connect(this.ctx.destination);
+
+                this.sfxGain = this.ctx.createGain();
+                this.sfxGain.gain.value = this.sfxEnabled ? 0.55 : 0;
+                this.sfxGain.connect(this.ctx.destination);
+
+                this.createNoiseBuffer();
+            }
+            if (this.ctx.state === 'suspended') {
+                this.ctx.resume().catch(() => {});
+            }
+            return true;
+        }
+
+        createNoiseBuffer() {
+            const length = this.ctx.sampleRate * 1.0;
+            const buffer = this.ctx.createBuffer(1, length, this.ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < length; i++) {
+                data[i] = Math.random() * 2 - 1;
+            }
+            this.noiseBuffer = buffer;
+        }
+
+        setIntensity(mode) {
+            this.intensity = mode;
+            if (this.musicGain && this.ctx && this.musicEnabled) {
+                const target = mode === 'playing' ? 0.36 : 0.16;
+                this.musicGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.15);
+            }
+        }
+
+        toggleMusic() {
+            this.musicEnabled = !this.musicEnabled;
+            this.ensureContext();
+            if (this.musicGain && this.ctx) {
+                const target = this.musicEnabled ? (this.intensity === 'playing' ? 0.36 : 0.16) : 0;
+                this.musicGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.08);
+            }
+            if (this.musicEnabled && !this.isPlayingMusic) {
+                this.startMusic();
+            }
+            return this.musicEnabled;
+        }
+
+        toggleSfx() {
+            this.sfxEnabled = !this.sfxEnabled;
+            this.ensureContext();
+            if (this.sfxGain && this.ctx) {
+                this.sfxGain.gain.setTargetAtTime(this.sfxEnabled ? 0.55 : 0, this.ctx.currentTime, 0.05);
+            }
+            return this.sfxEnabled;
+        }
+
+        startMusic() {
+            if (!this.ensureContext()) return;
+            if (this.isPlayingMusic) return;
+            this.isPlayingMusic = true;
+            this.stepIndex = 0;
+            this.nextNoteTime = this.ctx.currentTime + 0.05;
+            this.schedulerTimer = setInterval(() => this.scheduler(), 25);
+        }
+
+        stopMusic() {
+            this.isPlayingMusic = false;
+            if (this.schedulerTimer) {
+                clearInterval(this.schedulerTimer);
+                this.schedulerTimer = null;
+            }
+        }
+
+        scheduler() {
+            if (!this.isPlayingMusic || !this.ctx) return;
+            const lookahead = 0.12;
+            while (this.nextNoteTime < this.ctx.currentTime + lookahead) {
+                this.scheduleStep(this.stepIndex, this.nextNoteTime);
+                this.nextNoteTime += this.stepDuration;
+                this.stepIndex = (this.stepIndex + 1) % 32;
+            }
+        }
+
+        scheduleStep(step, time) {
+            if (!this.musicEnabled) return;
+            const chordIdx = Math.floor(step / 8);
+            const stepInBar = step % 8;
+            const chord = this.chords[chordIdx];
+            const isActive = this.intensity === 'playing';
+
+            // 1. Pad atmosférico al inicio de cada compás
+            if (stepInBar === 0) {
+                this.playPad(chord.notes, time, this.stepDuration * 8, isActive ? 0.09 : 0.11);
+            }
+
+            // 2. Bajo synthwave en corcheas (pulso driving)
+            if (isActive) {
+                const bassFreq = stepInBar % 2 === 1 ? chord.root * 1.0 : chord.root * 0.5;
+                this.playBass(bassFreq, time, this.stepDuration * 0.88);
+            } else if (stepInBar === 0 || stepInBar === 4) {
+                this.playBass(chord.root * 0.5, time, this.stepDuration * 1.8);
+            }
+
+            // 3. Arpegio cristalino
+            const arpFreq = chord.arp[stepInBar];
+            if (arpFreq) {
+                this.playArp(arpFreq, time, this.stepDuration * 0.55, isActive ? 0.085 : 0.055);
+            }
+
+            // 4. Melodía lead sutil en juego activo
+            if (isActive) {
+                const mel = this.melodyPattern[step];
+                if (mel > 0) {
+                    this.playLead(mel, time, this.stepDuration * 1.35);
+                }
+            }
+
+            // 5. Batería synthwave retro
+            if (isActive) {
+                if (stepInBar % 2 === 0) {
+                    this.playKick(time);
+                }
+                if (stepInBar === 2 || stepInBar === 6) {
+                    this.playSnare(time);
+                }
+                if (stepInBar % 1 === 0) {
+                    this.playHiHat(time, stepInBar % 2 === 1 ? 0.055 : 0.028);
+                }
+            }
+        }
+
+        playBass(freq, time, dur) {
+            const osc = this.ctx.createOscillator();
+            const filter = this.ctx.createBiquadFilter();
+            const gain = this.ctx.createGain();
+
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(freq, time);
+
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(620, time);
+            filter.frequency.exponentialRampToValueAtTime(160, time + dur);
+            filter.Q.value = 3.2;
+
+            gain.gain.setValueAtTime(0.001, time);
+            gain.gain.linearRampToValueAtTime(0.24, time + 0.01);
+            gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+
+            osc.connect(filter);
+            filter.connect(gain);
+            gain.connect(this.musicGain);
+
+            osc.start(time);
+            osc.stop(time + dur + 0.02);
+        }
+
+        playPad(freqs, time, dur, vol) {
+            freqs.forEach((f, idx) => {
+                const osc = this.ctx.createOscillator();
+                const filter = this.ctx.createBiquadFilter();
+                const gain = this.ctx.createGain();
+
+                osc.type = idx % 2 === 0 ? 'triangle' : 'sawtooth';
+                osc.frequency.setValueAtTime(f, time);
+                osc.detune.value = idx % 2 === 0 ? -5 : 5;
+
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(520, time);
+                filter.frequency.linearRampToValueAtTime(980, time + dur * 0.5);
+                filter.frequency.linearRampToValueAtTime(480, time + dur);
+
+                gain.gain.setValueAtTime(0.001, time);
+                gain.gain.linearRampToValueAtTime(vol / freqs.length, time + 0.25);
+                gain.gain.setValueAtTime(vol / freqs.length, time + dur - 0.3);
+                gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+
+                osc.connect(filter);
+                filter.connect(gain);
+                gain.connect(this.musicGain);
+
+                osc.start(time);
+                osc.stop(time + dur + 0.05);
+            });
+        }
+
+        playArp(freq, time, dur, vol) {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, time);
+
+            gain.gain.setValueAtTime(0.001, time);
+            gain.gain.linearRampToValueAtTime(vol, time + 0.008);
+            gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+
+            osc.connect(gain);
+            gain.connect(this.musicGain);
+
+            osc.start(time);
+            osc.stop(time + dur + 0.02);
+        }
+
+        playLead(freq, time, dur) {
+            const osc = this.ctx.createOscillator();
+            const filter = this.ctx.createBiquadFilter();
+            const gain = this.ctx.createGain();
+
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(freq, time);
+            osc.detune.value = 3;
+
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(1600, time);
+            filter.frequency.exponentialRampToValueAtTime(500, time + dur);
+
+            gain.gain.setValueAtTime(0.001, time);
+            gain.gain.linearRampToValueAtTime(0.075, time + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+
+            osc.connect(filter);
+            filter.connect(gain);
+            gain.connect(this.musicGain);
+
+            osc.start(time);
+            osc.stop(time + dur + 0.02);
+        }
+
+        playKick(time) {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(150, time);
+            osc.frequency.exponentialRampToValueAtTime(40, time + 0.14);
+
+            gain.gain.setValueAtTime(0.55, time);
+            gain.gain.exponentialRampToValueAtTime(0.001, time + 0.18);
+
+            osc.connect(gain);
+            gain.connect(this.musicGain);
+
+            osc.start(time);
+            osc.stop(time + 0.2);
+        }
+
+        playSnare(time) {
+            if (this.noiseBuffer) {
+                const noise = this.ctx.createBufferSource();
+                noise.buffer = this.noiseBuffer;
+
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.setValueAtTime(1900, time);
+                filter.Q.value = 0.8;
+
+                const gain = this.ctx.createGain();
+                gain.gain.setValueAtTime(0.24, time);
+                gain.gain.exponentialRampToValueAtTime(0.001, time + 0.16);
+
+                noise.connect(filter);
+                filter.connect(gain);
+                gain.connect(this.musicGain);
+
+                noise.start(time);
+                noise.stop(time + 0.18);
+            }
+
+            const body = this.ctx.createOscillator();
+            const bodyGain = this.ctx.createGain();
+            body.type = 'triangle';
+            body.frequency.setValueAtTime(210, time);
+            body.frequency.exponentialRampToValueAtTime(95, time + 0.09);
+            bodyGain.gain.setValueAtTime(0.18, time);
+            bodyGain.gain.exponentialRampToValueAtTime(0.001, time + 0.1);
+            body.connect(bodyGain);
+            bodyGain.connect(this.musicGain);
+            body.start(time);
+            body.stop(time + 0.11);
+        }
+
+        playHiHat(time, vol) {
+            if (!this.noiseBuffer) return;
+            const noise = this.ctx.createBufferSource();
+            noise.buffer = this.noiseBuffer;
+
+            const filter = this.ctx.createBiquadFilter();
+            filter.type = 'highpass';
+            filter.frequency.setValueAtTime(7500, time);
+
+            const gain = this.ctx.createGain();
+            gain.gain.setValueAtTime(vol, time);
+            gain.gain.exponentialRampToValueAtTime(0.001, time + 0.055);
+
+            noise.connect(filter);
+            filter.connect(gain);
+            gain.connect(this.musicGain);
+
+            noise.start(time);
+            noise.stop(time + 0.06);
+        }
+
+        // ---- EFECTOS DE SONIDO (SFX) ----
+        playShoot() {
+            if (!this.sfxEnabled || !this.ensureContext()) return;
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const osc2 = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(920, now);
+            osc.frequency.exponentialRampToValueAtTime(190, now + 0.11);
+
+            osc2.type = 'triangle';
+            osc2.frequency.setValueAtTime(1380, now);
+            osc2.frequency.exponentialRampToValueAtTime(320, now + 0.08);
+
+            gain.gain.setValueAtTime(0.16, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+
+            osc.connect(gain);
+            osc2.connect(gain);
+            gain.connect(this.sfxGain);
+
+            osc.start(now);
+            osc2.start(now);
+            osc.stop(now + 0.13);
+            osc2.stop(now + 0.13);
+        }
+
+        playCapsuleCollect() {
+            if (!this.sfxEnabled || !this.ensureContext()) return;
+            const now = this.ctx.currentTime;
+            const notes = [523.25, 659.25, 783.99, 1046.50];
+            notes.forEach((freq, i) => {
+                const t = now + i * 0.055;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, t);
+                gain.gain.setValueAtTime(0.001, t);
+                gain.gain.linearRampToValueAtTime(0.22, t + 0.01);
+                gain.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+                osc.connect(gain);
+                gain.connect(this.sfxGain);
+                osc.start(t);
+                osc.stop(t + 0.26);
+            });
+        }
+
+        playExplosion() {
+            if (!this.sfxEnabled || !this.ensureContext()) return;
+            const now = this.ctx.currentTime;
+
+            if (this.noiseBuffer) {
+                const noise = this.ctx.createBufferSource();
+                noise.buffer = this.noiseBuffer;
+
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(1400, now);
+                filter.frequency.exponentialRampToValueAtTime(120, now + 0.28);
+
+                const gain = this.ctx.createGain();
+                gain.gain.setValueAtTime(0.32, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+
+                noise.connect(filter);
+                filter.connect(gain);
+                gain.connect(this.sfxGain);
+
+                noise.start(now);
+                noise.stop(now + 0.32);
+            }
+
+            const sub = this.ctx.createOscillator();
+            const subGain = this.ctx.createGain();
+            sub.type = 'sine';
+            sub.frequency.setValueAtTime(120, now);
+            sub.frequency.exponentialRampToValueAtTime(34, now + 0.22);
+            subGain.gain.setValueAtTime(0.38, now);
+            subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+            sub.connect(subGain);
+            subGain.connect(this.sfxGain);
+            sub.start(now);
+            sub.stop(now + 0.26);
+        }
+
+        playPlayerHit() {
+            if (!this.sfxEnabled || !this.ensureContext()) return;
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(220, now);
+            osc.frequency.exponentialRampToValueAtTime(48, now + 0.32);
+
+            gain.gain.setValueAtTime(0.34, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+
+            osc.connect(gain);
+            gain.connect(this.sfxGain);
+
+            osc.start(now);
+            osc.stop(now + 0.38);
+
+            this.playExplosion();
+        }
+
+        playWin() {
+            if (!this.sfxEnabled || !this.ensureContext()) return;
+            const now = this.ctx.currentTime;
+            const fanfare = [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50];
+            const times = [0, 0.12, 0.24, 0.38, 0.54, 0.66];
+            fanfare.forEach((f, i) => {
+                const t = now + times[i];
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(f, t);
+                gain.gain.setValueAtTime(0.001, t);
+                gain.gain.linearRampToValueAtTime(0.24, t + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
+                osc.connect(gain);
+                gain.connect(this.sfxGain);
+                osc.start(t);
+                osc.stop(t + 0.45);
+            });
+        }
+
+        playGameOver() {
+            if (!this.sfxEnabled || !this.ensureContext()) return;
+            const now = this.ctx.currentTime;
+            const notes = [392.00, 349.23, 311.13, 261.63];
+            notes.forEach((f, i) => {
+                const t = now + i * 0.22;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(f, t);
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(900, t);
+                gain.gain.setValueAtTime(0.18, t);
+                gain.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
+                osc.connect(filter);
+                filter.connect(gain);
+                gain.connect(this.sfxGain);
+                osc.start(t);
+                osc.stop(t + 0.38);
+            });
+        }
+
+        playUiClick() {
+            if (!this.sfxEnabled || !this.ensureContext()) return;
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(660, now);
+            osc.frequency.exponentialRampToValueAtTime(990, now + 0.06);
+            gain.gain.setValueAtTime(0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+            osc.connect(gain);
+            gain.connect(this.sfxGain);
+            osc.start(now);
+            osc.stop(now + 0.09);
+        }
+    }
+
+function createStarfield(W, H) {
+        const list = [];
+        const colors = ['#ffffff', '#99ffff', '#ff99ff', '#ffe066'];
+        for (let i = 0; i < 120; i++) {
+            list.push({
+                x: Math.random() * W,
+                y: Math.random() * H,
+                size: Math.random() * 2.2 + 0.6,
+                speed: Math.random() * 1.8 + 0.4,
+                alpha: Math.random() * 0.8 + 0.2,
+                twinkle: Math.random() * Math.PI * 2,
+                color: colors[Math.floor(Math.random() * colors.length)]
+            });
+        }
+        return list;
+    }
+
+function drawSynthBackground(ctx, W, H, frameCount, stars, bgImageObj) {
+        // Fondo personalizado con IA
+        if (bgImageObj && bgImageObj.complete && bgImageObj.naturalWidth > 0) {
+            ctx.drawImage(bgImageObj, 0, 0, W, H);
+            const overlay = ctx.createLinearGradient(0, 0, 0, H);
+            overlay.addColorStop(0, 'rgba(6, 0, 22, 0.35)');
+            overlay.addColorStop(0.6, 'rgba(12, 0, 32, 0.25)');
+            overlay.addColorStop(1, 'rgba(5, 0, 18, 0.55)');
+            ctx.fillStyle = overlay;
+            ctx.fillRect(0, 0, W, H);
+            stars.forEach(s => {
+                const a = s.alpha * (0.55 + 0.45 * Math.sin(frameCount * 0.04 + s.twinkle));
+                ctx.fillStyle = s.color;
+                ctx.globalAlpha = a * 0.65;
+                ctx.fillRect(s.x, s.y, s.size, s.size);
+                s.y += s.speed * 0.7;
+                if (s.y > H) { s.y = 0; s.x = Math.random() * W; }
+            });
+            ctx.globalAlpha = 1;
+            return;
+        }
+
+        // Cielo degradado profundo synthwave
+        const sky = ctx.createLinearGradient(0, 0, 0, H * 0.68);
+        sky.addColorStop(0, '#040010');
+        sky.addColorStop(0.35, '#19003c');
+        sky.addColorStop(0.7, '#3f0066');
+        sky.addColorStop(1, '#7a006b');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, W, H);
+
+        // Nebulosas suaves
+        ctx.save();
+        const neb1 = ctx.createRadialGradient(W * 0.22, H * 0.24, 10, W * 0.22, H * 0.24, 240);
+        neb1.addColorStop(0, 'rgba(0, 255, 255, 0.14)');
+        neb1.addColorStop(1, 'rgba(0, 255, 255, 0)');
+        ctx.fillStyle = neb1;
+        ctx.fillRect(0, 0, W, H);
+
+        const neb2 = ctx.createRadialGradient(W * 0.78, H * 0.22, 10, W * 0.78, H * 0.22, 260);
+        neb2.addColorStop(0, 'rgba(255, 0, 170, 0.18)');
+        neb2.addColorStop(1, 'rgba(255, 0, 170, 0)');
+        ctx.fillStyle = neb2;
+        ctx.fillRect(0, 0, W, H);
+        ctx.restore();
+
+        // Estrellas con paralaje y parpadeo
+        stars.forEach(s => {
+            const twinkleAlpha = s.alpha * (0.6 + 0.4 * Math.sin(frameCount * 0.05 + s.twinkle));
+            ctx.fillStyle = s.color;
+            ctx.globalAlpha = twinkleAlpha;
+            ctx.fillRect(s.x, s.y, s.size, s.size);
+            if (s.y > H * 0.65) {
+                s.y = 0;
+                s.x = Math.random() * W;
+            }
+            s.y += s.speed * 0.55;
+        });
+        ctx.globalAlpha = 1;
+
+        // Sol synthwave con gradiente y corona
+        const sunX = W / 2;
+        const sunY = H * 0.43;
+        const sunR = 115;
+
+        ctx.save();
+        const corona = ctx.createRadialGradient(sunX, sunY, sunR * 0.6, sunX, sunY, sunR * 1.9);
+        corona.addColorStop(0, 'rgba(255, 0, 127, 0.45)');
+        corona.addColorStop(0.5, 'rgba(255, 90, 0, 0.18)');
+        corona.addColorStop(1, 'rgba(255, 0, 127, 0)');
+        ctx.fillStyle = corona;
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, sunR * 1.9, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2);
+        ctx.clip();
+
+        const sunGrad = ctx.createLinearGradient(sunX, sunY - sunR, sunX, sunY + sunR);
+        sunGrad.addColorStop(0, '#fff066');
+        sunGrad.addColorStop(0.45, '#ff7733');
+        sunGrad.addColorStop(0.8, '#ff007f');
+        sunGrad.addColorStop(1, '#aa0066');
+        ctx.fillStyle = sunGrad;
+        ctx.fillRect(sunX - sunR, sunY - sunR, sunR * 2, sunR * 2);
+
+        // Franjas animadas del sol
+        ctx.fillStyle = 'rgba(28, 0, 56, 0.92)';
+        const drift = (frameCount * 0.25) % 18;
+        for (let i = 0; i < 7; i++) {
+            const bandY = sunY + 4 + i * 17 + drift * 0.4;
+            const bandH = 2.5 + i * 2.1;
+            ctx.fillRect(sunX - sunR, bandY, sunR * 2, bandH);
+        }
+        ctx.restore();
+
+        const horizon = H * 0.64;
+
+        // Cordillera lejana
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(0, horizon);
+        const farPeaks = [[0,0],[75,-58],[150,-28],[235,-96],[320,-42],[410,-72],[510,-36],[600,-108],[695,-52],[760,-76],[800,-22]];
+        farPeaks.forEach(([px, py]) => ctx.lineTo(px, horizon + py));
+        ctx.lineTo(W, horizon);
+        ctx.closePath();
+        ctx.fillStyle = '#190036';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 0, 255, 0.65)';
+        ctx.lineWidth = 2;
+        ctx.shadowBlur = 12;
+        ctx.shadowColor = '#ff00ff';
+        ctx.stroke();
+        ctx.restore();
+
+        // Cordillera cercana con facetas neón cian
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(0, horizon);
+        const nearPeaks = [[0,-18],[65,-42],[145,-98],[230,-30],[310,-62],[400,-22],[490,-78],[585,-28],[675,-88],[755,-45],[800,-12]];
+        nearPeaks.forEach(([px, py]) => ctx.lineTo(px, horizon + py));
+        ctx.lineTo(W, horizon);
+        ctx.closePath();
+        ctx.fillStyle = '#0c0020';
+        ctx.fill();
+        ctx.strokeStyle = '#00ffff';
+        ctx.lineWidth = 2;
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = '#00ffff';
+        ctx.stroke();
+        ctx.restore();
+
+        // Suelo con perspectiva neón suave
+        const floorGrad = ctx.createLinearGradient(0, horizon, 0, H);
+        floorGrad.addColorStop(0, '#220042');
+        floorGrad.addColorStop(0.5, '#0b001f');
+        floorGrad.addColorStop(1, '#050012');
+        ctx.fillStyle = floorGrad;
+        ctx.fillRect(0, horizon, W, H - horizon);
+
+        // Línea brillante del horizonte
+        ctx.save();
+        ctx.shadowBlur = 18;
+        ctx.shadowColor = '#ff00ff';
+        ctx.strokeStyle = '#ff66ff';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(0, horizon);
+        ctx.lineTo(W, horizon);
+        ctx.stroke();
+        ctx.restore();
+
+        // Cuadrícula animada en perspectiva
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, horizon, W, H - horizon);
+        ctx.clip();
+
+        ctx.strokeStyle = 'rgba(255, 0, 255, 0.42)';
+        ctx.lineWidth = 1.2;
+        const numLines = 12;
+        const zOffset = (frameCount * 0.035) % 1;
+        for (let i = 0; i < numLines; i++) {
+            const t = (i + zOffset) / numLines;
+            const y = horizon + Math.pow(t, 2.35) * (H - horizon);
+            ctx.globalAlpha = 0.2 + t * 0.75;
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(W, y);
+            ctx.stroke();
+        }
+
+        ctx.strokeStyle = 'rgba(0, 255, 255, 0.35)';
+        ctx.globalAlpha = 0.55;
+        for (let i = -10; i <= 10; i++) {
+            ctx.beginPath();
+            ctx.moveTo(W / 2 + i * 16, horizon);
+            ctx.lineTo(W / 2 + i * 95, H);
+            ctx.stroke();
+        }
+        ctx.restore();
+
+        // Viñeta sutil para enfoque visual
+        const vig = ctx.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, W * 0.72);
+        vig.addColorStop(0, 'rgba(0,0,0,0)');
+        vig.addColorStop(1, 'rgba(4, 0, 14, 0.45)');
+        ctx.fillStyle = vig;
+        ctx.fillRect(0, 0, W, H);
+    }
+
+function drawPlayerShip(ctx, player, frameCount) {
+        if (player.invuln > 0 && Math.floor(frameCount / 4) % 2 === 0) return;
+
+        ctx.save();
+        ctx.translate(player.x, player.y);
+        ctx.rotate(player.tilt || 0);
+
+        // Escudo de impacto
+        if (player.invuln > 0) {
+            ctx.save();
+            ctx.strokeStyle = `rgba(0, 255, 255, ${0.4 + 0.3 * Math.sin(frameCount * 0.5)})`;
+            ctx.lineWidth = 2.5;
+            ctx.shadowBlur = 16;
+            ctx.shadowColor = '#0ff';
+            ctx.beginPath();
+            ctx.arc(0, 0, 32, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        // Propulsores dobles de plasma
+        const flameLen = 14 + Math.random() * 10;
+        [-10, 10].forEach(ox => {
+            const grad = ctx.createLinearGradient(ox, 12, ox, 14 + flameLen);
+            grad.addColorStop(0, '#ffffff');
+            grad.addColorStop(0.35, '#00ffff');
+            grad.addColorStop(1, 'rgba(255, 0, 255, 0)');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.moveTo(ox - 4, 12);
+            ctx.lineTo(ox, 14 + flameLen);
+            ctx.lineTo(ox + 4, 12);
+            ctx.closePath();
+            ctx.fill();
+        });
+
+        // Alas exteriores
+        ctx.shadowBlur = 18;
+        ctx.shadowColor = '#00ffff';
+        const hullGrad = ctx.createLinearGradient(-22, 0, 22, 0);
+        hullGrad.addColorStop(0, '#0099cc');
+        hullGrad.addColorStop(0.5, '#00ffff');
+        hullGrad.addColorStop(1, '#0099cc');
+        ctx.fillStyle = hullGrad;
+        ctx.beginPath();
+        ctx.moveTo(0, -28);
+        ctx.lineTo(-24, 16);
+        ctx.lineTo(-10, 11);
+        ctx.lineTo(-4, 18);
+        ctx.lineTo(4, 18);
+        ctx.lineTo(10, 11);
+        ctx.lineTo(24, 16);
+        ctx.closePath();
+        ctx.fill();
+
+        // Acentos magenta en alas
+        ctx.fillStyle = '#ff00aa';
+        ctx.shadowBlur = 8;
+        ctx.shadowColor = '#ff00aa';
+        ctx.fillRect(-19, 10, 6, 4);
+        ctx.fillRect(13, 10, 6, 4);
+
+        // Fuselaje central dorado/metálico
+        ctx.shadowBlur = 12;
+        ctx.shadowColor = '#ffd700';
+        const coreGrad = ctx.createLinearGradient(0, -18, 0, 12);
+        coreGrad.addColorStop(0, '#fff099');
+        coreGrad.addColorStop(1, '#e69900');
+        ctx.fillStyle = coreGrad;
+        ctx.beginPath();
+        ctx.moveTo(0, -18);
+        ctx.lineTo(-7, 10);
+        ctx.lineTo(7, 10);
+        ctx.closePath();
+        ctx.fill();
+
+        // Cabina oscura con reflejo
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#070020';
+        ctx.beginPath();
+        ctx.ellipse(0, -1, 3.5, 6.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(0, 255, 255, 0.75)';
+        ctx.beginPath();
+        ctx.ellipse(-1, -3, 1.3, 2.8, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Flash de disparo en la nariz
+        if (player.muzzleFlash > 0) {
+            ctx.fillStyle = '#fff';
+            ctx.shadowBlur = 16;
+            ctx.shadowColor = '#0ff';
+            ctx.beginPath();
+            ctx.arc(0, -30, 5 + player.muzzleFlash * 2, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        ctx.restore();
+    }
+
+function drawDataCapsule(ctx, c, frameCount) {
+        ctx.save();
+        ctx.translate(c.x, c.y + Math.sin(frameCount * 0.08 + c.x) * 3);
+
+        // Anillo orbital holográfico
+        ctx.save();
+        ctx.rotate(frameCount * 0.04 + c.phase);
+        ctx.strokeStyle = 'rgba(255, 215, 0, 0.55)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 24, 9, 0.4, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        // Cápsula hexagonal
+        ctx.rotate(Math.sin(frameCount * 0.045 + c.phase) * 0.14);
+        ctx.shadowBlur = 18;
+        ctx.shadowColor = '#ffd700';
+
+        const capGrad = ctx.createLinearGradient(-14, -20, 14, 20);
+        capGrad.addColorStop(0, 'rgba(255, 245, 160, 0.45)');
+        capGrad.addColorStop(0.5, 'rgba(255, 200, 0, 0.25)');
+        capGrad.addColorStop(1, 'rgba(255, 140, 0, 0.45)');
+
+        ctx.fillStyle = capGrad;
+        ctx.strokeStyle = '#ffe066';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, -21);
+        ctx.lineTo(15, -10);
+        ctx.lineTo(15, 10);
+        ctx.lineTo(0, 21);
+        ctx.lineTo(-15, 10);
+        ctx.lineTo(-15, -10);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Núcleo brillante interior
+        const pulse = 5 + Math.sin(frameCount * 0.14 + c.phase) * 1.6;
+        ctx.fillStyle = '#fff9c4';
+        ctx.beginPath();
+        ctx.arc(0, 0, pulse, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Símbolo de dato/papiro
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#ff9900';
+        ctx.fillRect(-7, -11, 14, 2.5);
+        ctx.fillRect(-7, 9, 14, 2.5);
+
+        ctx.restore();
+    }
+
+function drawEnemyShip(ctx, e, frameCount) {
+        ctx.save();
+        ctx.translate(e.x, e.y);
+
+        // Estela trasera de plasma rojo
+        const flame = 8 + Math.random() * 6;
+        ctx.fillStyle = 'rgba(255, 60, 0, 0.8)';
+        ctx.beginPath();
+        ctx.moveTo(-6, -12);
+        ctx.lineTo(-4, -12 - flame);
+        ctx.lineTo(-2, -12);
+        ctx.moveTo(2, -12);
+        ctx.lineTo(4, -12 - flame);
+        ctx.lineTo(6, -12);
+        ctx.fill();
+
+        // Cuerpo interceptor agresivo
+        ctx.shadowBlur = 16;
+        ctx.shadowColor = '#ff0044';
+        const grad = ctx.createLinearGradient(0, -18, 0, 22);
+        grad.addColorStop(0, '#440022');
+        grad.addColorStop(0.6, '#dd0033');
+        grad.addColorStop(1, '#ff4466');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(0, 22);
+        ctx.lineTo(-22, -4);
+        ctx.lineTo(-14, -16);
+        ctx.lineTo(-5, -11);
+        ctx.lineTo(0, -16);
+        ctx.lineTo(5, -11);
+        ctx.lineTo(14, -16);
+        ctx.lineTo(22, -4);
+        ctx.closePath();
+        ctx.fill();
+
+        // Bordes metálicos
+        ctx.strokeStyle = '#ff99aa';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        // Ojo sensor pulsante
+        const eyeAlpha = 0.7 + 0.3 * Math.sin(frameCount * 0.25 + e.phase);
+        ctx.fillStyle = `rgba(255, 255, 255, ${eyeAlpha})`;
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = '#fff';
+        ctx.beginPath();
+        ctx.arc(0, 1, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+    }
+
+function drawLaserBullet(ctx, b) {
+        ctx.save();
+        // Estela de luz
+        const grad = ctx.createLinearGradient(b.x, b.y - 14, b.x, b.y + 12);
+        grad.addColorStop(0, '#ffffff');
+        grad.addColorStop(0.4, '#00ffff');
+        grad.addColorStop(1, 'rgba(0, 255, 255, 0)');
+        ctx.shadowBlur = 14;
+        ctx.shadowColor = '#0ff';
+        ctx.fillStyle = grad;
+        ctx.fillRect(b.x - 3, b.y - 14, 6, 26);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(b.x - 1.2, b.y - 12, 2.4, 14);
+        ctx.restore();
+    }
+const GAME_CONFIG = {"title":"🛸 DEFENSOR DEL HORIZONTE","subtitle":"Historia del videojuego Defender","description":"Pilota tu nave, destruye invasores alienígenas y rescata a los astronautas para salvar el planeta en esta aventura clásica.","winMessage":"¡Has completado la misión y preservado el legado arcade!","loseMessage":"Los alienígenas han destruido la humanidad. Fin del juego.","concepts":["Eugene Jarvis","Williams Electronics","Lanzamiento en 1980","Desplazamiento horizontal","Astronautas humanoides","Mutantes espaciales","Radar táctico","Gráficos vectoriales","Acción frenética","Clásico arcade"],"bgImage":null};
+const ALL_CONCEPTS = GAME_CONFIG.concepts;
+const audio = new SynthAudioEngine();
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+const W = canvas.width, H = canvas.height;
+let bgImageObj = null; if (GAME_CONFIG.bgImage) { bgImageObj = new Image(); bgImageObj.src = GAME_CONFIG.bgImage; }
+document.getElementById("gameTitle").textContent = GAME_CONFIG.title;
+document.getElementById("gameSubtitle").textContent = GAME_CONFIG.subtitle;
+document.getElementById("gameDesc").textContent = GAME_CONFIG.description;
+document.getElementById("bitacoraTitle").textContent = "📖 Bitácora: " + GAME_CONFIG.subtitle;
+document.getElementById("conceptsTotal").textContent = ALL_CONCEPTS.length;
+let gameState = "MENU", score = 0, lives = 3, unlockedConcepts = [], frameCount = 0, shakeTime = 0, shakeMag = 0;
+let player = { x: W / 2, y: H - 80, speed: 6.2, cooldown: 0, tilt: 0, invuln: 0, muzzleFlash: 0 };
+let bullets = [], capsules = [], enemies = [], particles = [], shockwaves = [], floatingTexts = [];
+let stars = createStarfield(W, H);
+const keys = {};
+const btnMusic = document.getElementById("btnToggleMusic");
+const btnSfx = document.getElementById("btnToggleSfx");
+function syncAudioBtns() { btnMusic.classList.toggle("muted", !audio.musicEnabled); btnMusic.textContent = audio.musicEnabled ? "🎵 MÚSICA" : "🔇 MÚSICA"; btnSfx.classList.toggle("muted", !audio.sfxEnabled); btnSfx.textContent = audio.sfxEnabled ? "🔊 SFX" : "🔈 SFX"; }
+btnMusic.addEventListener("click", () => { audio.toggleMusic(); syncAudioBtns(); });
+btnSfx.addEventListener("click", () => { audio.toggleSfx(); syncAudioBtns(); });
+window.addEventListener("keydown", e => { if (e.code === "KeyM") { audio.toggleMusic(); syncAudioBtns(); return; } if (e.code === "KeyS") { audio.toggleSfx(); syncAudioBtns(); return; } keys[e.code] = true; if (e.code === "Space") e.preventDefault(); });
+window.addEventListener("keyup", e => { keys[e.code] = false; });
+function bindTouch(id, code) { const el = document.getElementById(id); if (!el) return; el.addEventListener("pointerdown", e => { e.preventDefault(); keys[code] = true; }); ["pointerup","pointerleave","pointercancel"].forEach(ev => el.addEventListener(ev, () => { keys[code] = false; })); }
+bindTouch("touchLeft","ArrowLeft"); bindTouch("touchRight","ArrowRight"); bindTouch("touchFire","Space");
+const uiScore = document.getElementById("score"), uiLives = document.getElementById("lives"), uiConcepts = document.getElementById("conceptsCount"), conceptList = document.getElementById("conceptList"), startMenu = document.getElementById("startMenu"), endMenu = document.getElementById("endMenu"), endTitle = document.getElementById("endTitle"), endSubtitle = document.getElementById("endSubtitle"), endStats = document.getElementById("endStats"), endConceptsTitle = document.getElementById("endConceptsTitle"), endConceptsList = document.getElementById("endConceptsList"), endConceptsEmpty = document.getElementById("endConceptsEmpty"), endConceptsMissing = document.getElementById("endConceptsMissing");
+function initBitacora() { conceptList.innerHTML = ""; ALL_CONCEPTS.forEach(c => { const li = document.createElement("li"); li.className = "locked"; li.textContent = "???"; li.dataset.concept = c; conceptList.appendChild(li); }); }
+function updateUI() { uiScore.textContent = score; uiLives.textContent = lives > 0 ? "♥".repeat(lives) : "—"; uiConcepts.textContent = unlockedConcepts.length; }
+function resetGame() { score = 0; lives = 3; unlockedConcepts = []; bullets = []; capsules = []; enemies = []; particles = []; shockwaves = []; floatingTexts = []; shakeTime = 0; player = { x: W/2, y: H-80, speed: 6.2, cooldown: 0, tilt: 0, invuln: 0, muzzleFlash: 0 }; updateUI(); initBitacora(); }
+function triggerShake(mag, frames) { shakeMag = Math.max(shakeMag, mag); shakeTime = Math.max(shakeTime, frames); }
+function createExplosion(x, y, color, count) { shockwaves.push({ x, y, r: 6, maxR: color === "#ffd700" ? 55 : 44, alpha: 0.9, color }); for (let i = 0; i < count; i++) { const a = Math.random() * Math.PI * 2; const spd = Math.random() * 5.2 + 1.2; particles.push({ x, y, vx: Math.cos(a)*spd, vy: Math.sin(a)*spd, size: Math.random()*3.8+1.8, life: 1, decay: Math.random()*0.02+0.018, color: i % 4 === 0 ? "#ffffff" : color }); } }
+function addFloatingText(x, y, text, color) { floatingTexts.push({ x, y, text, color, life: 1, vy: -1.1 }); }
+function spawnEntities() { if (frameCount % 115 === 0 && capsules.length < 3) capsules.push({ x: Math.random()*(W-110)+55, y: -32, speed: 1.9+Math.random()*1.6, phase: Math.random()*6.28 }); if (frameCount % 78 === 0 && enemies.length < 4) enemies.push({ x: Math.random()*(W-80)+40, y: -32, speed: 2.8+Math.random()*1.8, sway: Math.random()*1.4-0.7, phase: Math.random()*6.28 }); }
+function updateBitacoraUI(latest) { const items = conceptList.getElementsByTagName("li"); for (let i = 0; i < items.length; i++) { const c = items[i].dataset.concept; if (unlockedConcepts.includes(c)) { items[i].className = c === latest ? "just-unlocked" : ""; items[i].textContent = c; } } }
+function endGame(won) { gameState = won ? "WIN" : "GAMEOVER"; audio.setIntensity("menu"); if (won) audio.playWin(); else audio.playGameOver(); endTitle.textContent = won ? "¡MISIÓN CUMPLIDA!" : "MISIÓN FALLIDA"; endTitle.style.color = won ? "#ffd700" : "#ff0033"; endTitle.style.textShadow = "0 0 14px " + (won ? "#ffd700" : "#ff0033"); endSubtitle.textContent = won ? GAME_CONFIG.winMessage : GAME_CONFIG.loseMessage; endStats.textContent = "Puntos: " + score + "  ·  Conceptos: " + unlockedConcepts.length + "/" + ALL_CONCEPTS.length; renderEndConcepts(); endMenu.classList.remove("hidden"); }
+function renderEndConcepts() { endConceptsTitle.textContent = "📖 Conceptos obtenidos (" + unlockedConcepts.length + "/" + ALL_CONCEPTS.length + ")"; endConceptsList.innerHTML = ""; if (unlockedConcepts.length === 0) { endConceptsEmpty.classList.remove("hidden"); } else { endConceptsEmpty.classList.add("hidden"); unlockedConcepts.forEach(c => { const li = document.createElement("li"); li.textContent = c; endConceptsList.appendChild(li); }); } const rem = ALL_CONCEPTS.length - unlockedConcepts.length; if (rem > 0) { endConceptsMissing.textContent = "Faltaron " + rem + " concepto" + (rem === 1 ? "" : "s") + " por rescatar."; endConceptsMissing.classList.remove("hidden"); } else { endConceptsMissing.classList.add("hidden"); } }
+function update() { frameCount++; if (shakeTime > 0) shakeTime--; else shakeMag = 0; if (gameState !== "PLAYING") return; let vx = 0; if (keys["ArrowLeft"] && player.x > 26) { player.x -= player.speed; vx = -1; } if (keys["ArrowRight"] && player.x < W - 26) { player.x += player.speed; vx = 1; } if (keys["ArrowUp"] && player.y > H * 0.48) player.y -= player.speed; if (keys["ArrowDown"] && player.y < H - 34) player.y += player.speed; player.tilt += (vx * 0.24 - player.tilt) * 0.18; if (player.invuln > 0) player.invuln--; if (player.muzzleFlash > 0) player.muzzleFlash--; if (keys["Space"] && player.cooldown <= 0) { bullets.push({ x: player.x, y: player.y - 26, speed: 11.5 }); player.cooldown = 13; player.muzzleFlash = 3; audio.playShoot(); } if (player.cooldown > 0) player.cooldown--; for (let i = bullets.length - 1; i >= 0; i--) { bullets[i].y -= bullets[i].speed; if (bullets[i].y < -20) bullets.splice(i, 1); } for (let i = capsules.length - 1; i >= 0; i--) { capsules[i].y += capsules[i].speed; if (capsules[i].y > H + 50) capsules.splice(i, 1); } for (let i = enemies.length - 1; i >= 0; i--) { const e = enemies[i]; e.y += e.speed; e.x += Math.sin(frameCount * 0.04 + e.phase) * e.sway; e.x = Math.max(26, Math.min(W - 26, e.x)); if (e.y > H + 50) enemies.splice(i, 1); } for (let bi = bullets.length - 1; bi >= 0; bi--) { const b = bullets[bi]; let hit = false; for (let ci = capsules.length - 1; ci >= 0; ci--) { const c = capsules[ci]; if (Math.abs(b.x - c.x) < 22 && Math.abs(b.y - c.y) < 26) { createExplosion(c.x, c.y, "#ffd700", 22); triggerShake(4, 8); audio.playCapsuleCollect(); bullets.splice(bi, 1); capsules.splice(ci, 1); score += 100; let newConcept = null; if (unlockedConcepts.length < ALL_CONCEPTS.length) { const avail = ALL_CONCEPTS.filter(item => !unlockedConcepts.includes(item)); newConcept = avail[Math.floor(Math.random() * avail.length)]; unlockedConcepts.push(newConcept); updateBitacoraUI(newConcept); } addFloatingText(c.x, c.y - 10, newConcept ? "+100 · " + newConcept : "+100", "#ffd700"); updateUI(); if (unlockedConcepts.length >= ALL_CONCEPTS.length) endGame(true); hit = true; break; } } if (hit) continue; for (let ei = enemies.length - 1; ei >= 0; ei--) { const e = enemies[ei]; if (Math.abs(b.x - e.x) < 22 && Math.abs(b.y - e.y) < 22) { createExplosion(e.x, e.y, "#ff0044", 18); triggerShake(3.5, 6); audio.playExplosion(); addFloatingText(e.x, e.y, "+50", "#00ffff"); bullets.splice(bi, 1); enemies.splice(ei, 1); score += 50; updateUI(); break; } } } if (player.invuln <= 0) { for (let ei = enemies.length - 1; ei >= 0; ei--) { const e = enemies[ei]; if (Math.abs(player.x - e.x) < 26 && Math.abs(player.y - e.y) < 26) { createExplosion(e.x, e.y, "#00ffff", 28); triggerShake(9, 14); audio.playPlayerHit(); enemies.splice(ei, 1); lives--; player.invuln = 85; updateUI(); if (lives <= 0) endGame(false); break; } } } spawnEntities(); }
+function drawEffects() { for (let i = shockwaves.length - 1; i >= 0; i--) { const s = shockwaves[i]; s.r += 2.8; s.alpha -= 0.045; if (s.alpha <= 0) { shockwaves.splice(i, 1); continue; } ctx.save(); ctx.globalAlpha = s.alpha; ctx.strokeStyle = s.color; ctx.lineWidth = 2.5; ctx.shadowBlur = 12; ctx.shadowColor = s.color; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); } for (let i = particles.length - 1; i >= 0; i--) { const p = particles[i]; p.x += p.vx; p.y += p.vy; p.vx *= 0.96; p.vy *= 0.96; p.life -= p.decay; if (p.life <= 0) { particles.splice(i, 1); continue; } ctx.save(); ctx.globalAlpha = p.life; ctx.fillStyle = p.color; ctx.shadowBlur = 8; ctx.shadowColor = p.color; ctx.fillRect(p.x - p.size/2, p.y - p.size/2, p.size, p.size); ctx.restore(); } for (let i = floatingTexts.length - 1; i >= 0; i--) { const f = floatingTexts[i]; f.y += f.vy; f.life -= 0.018; if (f.life <= 0) { floatingTexts.splice(i, 1); continue; } ctx.save(); ctx.globalAlpha = f.life; ctx.font = "bold 13px Orbitron, sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = f.color; ctx.shadowBlur = 10; ctx.shadowColor = f.color; ctx.fillText(f.text, f.x, f.y); ctx.restore(); } }
+function draw() { ctx.save(); if (shakeTime > 0) { ctx.translate((Math.random()-0.5)*shakeMag*2, (Math.random()-0.5)*shakeMag*2); } ctx.clearRect(0, 0, W, H); drawSynthBackground(ctx, W, H, frameCount, stars, bgImageObj); if (gameState !== "MENU") { capsules.forEach(c => drawDataCapsule(ctx, c, frameCount)); enemies.forEach(e => drawEnemyShip(ctx, e, frameCount)); bullets.forEach(b => drawLaserBullet(ctx, b)); drawEffects(); if (gameState === "PLAYING") drawPlayerShip(ctx, player, frameCount); } ctx.restore(); }
+function gameLoop() { update(); draw(); requestAnimationFrame(gameLoop); }
+document.getElementById("btnStart").addEventListener("click", () => { audio.playUiClick(); audio.startMusic(); audio.setIntensity("playing"); resetGame(); startMenu.classList.add("hidden"); gameState = "PLAYING"; });
+document.getElementById("btnRestart").addEventListener("click", () => { audio.playUiClick(); audio.startMusic(); audio.setIntensity("playing"); resetGame(); endMenu.classList.add("hidden"); gameState = "PLAYING"; });
+initBitacora(); updateUI(); syncAudioBtns(); gameLoop();
+</script>
+<footer style="max-width:760px;margin:18px auto 8px;padding:0 12px;font:13px/1.5 system-ui,sans-serif;color:#cfc6ff;text-align:center;opacity:.85">Diseñado por Juan Guillermo Rivera Berrío con tecnología Claude 5.5 Haiku y asistencia de OpenCode</footer>
+</body>
+</html>
