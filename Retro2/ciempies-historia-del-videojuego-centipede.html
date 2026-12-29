@@ -1,0 +1,1943 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ciempiés de Datos · Historia del videojuego Centipede</title>
+<style>
+    :root {
+        --arcade-green: #22ff66;
+        --arcade-pink: #ff2d95;
+        --arcade-cyan: #00e5ff;
+        --arcade-yellow: #ffe033;
+        --arcade-orange: #ff6a00;
+        --arcade-red: #ff3344;
+        --bg-dark: #070612;
+        --panel-bg: rgba(12, 10, 28, 0.9);
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        padding: 10px 8px 18px;
+        background-color: var(--bg-dark);
+        color: #f4f2ff;
+        font-family: 'Courier New', Courier, monospace;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-height: 100vh;
+        overflow-x: hidden;
+        background-image:
+            radial-gradient(circle at 50% 25%, rgba(255, 45, 149, 0.12) 0%, transparent 60%),
+            radial-gradient(circle at 50% 80%, rgba(0, 229, 255, 0.08) 0%, transparent 60%),
+            linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+        background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+    }
+
+    header {
+        text-align: center;
+        margin: 4px 0 8px;
+        width: 100%;
+        max-width: 860px;
+    }
+
+    h1 {
+        font-size: clamp(1.3rem, 3vw, 1.85rem);
+        color: var(--arcade-yellow);
+        text-shadow: 0 0 8px rgba(255, 224, 51, 0.7), 3px 3px 0 #ff2d95;
+        margin: 0;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+    }
+
+    .subtitle {
+        color: #b7c2e2;
+        font-size: 0.85rem;
+        margin-top: 4px;
+    }
+
+    .game-shell {
+        width: 100%;
+        max-width: 860px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .hud-bar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 6px;
+        background: var(--panel-bg);
+        border: 2px solid #2c235c;
+        border-radius: 8px;
+        padding: 6px 10px;
+        box-shadow: 0 0 16px rgba(255, 45, 149, 0.18);
+        font-size: 0.88rem;
+    }
+
+    .hud-group {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .hud-item {
+        background: rgba(5, 4, 15, 0.85);
+        padding: 4px 10px;
+        border-radius: 4px;
+        border: 1px solid rgba(0, 229, 255, 0.35);
+        letter-spacing: 0.5px;
+    }
+
+    .hud-item span {
+        color: var(--arcade-green);
+        font-weight: bold;
+    }
+
+    .hud-item.lives-item span {
+        color: var(--arcade-pink);
+    }
+
+    .hud-item.wave-item span {
+        color: var(--arcade-yellow);
+    }
+
+    .hud-btn {
+        background: rgba(20, 16, 48, 0.95);
+        border: 1px solid var(--arcade-cyan);
+        color: var(--arcade-cyan);
+        padding: 4px 9px;
+        border-radius: 4px;
+        font-family: inherit;
+        font-size: 0.82rem;
+        font-weight: bold;
+        cursor: pointer;
+        transition: background 0.15s, color 0.15s, opacity 0.15s;
+    }
+
+    .hud-btn:hover {
+        background: var(--arcade-cyan);
+        color: #070612;
+    }
+
+    .hud-btn.muted {
+        border-color: #666a82;
+        color: #888da6;
+    }
+
+    .game-container {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 16 / 10;
+        border: 3px solid var(--arcade-pink);
+        box-shadow:
+            0 0 22px rgba(255, 45, 149, 0.4),
+            0 0 6px rgba(0, 229, 255, 0.35),
+            inset 0 0 24px rgba(0, 0, 0, 0.65);
+        background: #04030c;
+        border-radius: 8px;
+        overflow: hidden;
+        user-select: none;
+        touch-action: none;
+    }
+
+    canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        image-rendering: pixelated;
+    }
+
+    /* Subtle CRT scanlines */
+    .crt-overlay {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: repeating-linear-gradient(
+            0deg,
+            rgba(0, 0, 0, 0.14) 0px,
+            rgba(0, 0, 0, 0.14) 1px,
+            transparent 1px,
+            transparent 3px
+        );
+        z-index: 4;
+    }
+
+    .crt-vignette {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: radial-gradient(circle at center, transparent 62%, rgba(0, 0, 0, 0.45) 100%);
+        z-index: 5;
+    }
+
+    .concept-toast {
+        position: absolute;
+        top: 10px;
+        left: 50%;
+        transform: translateX(-50%) translateY(-16px);
+        background: rgba(8, 16, 30, 0.94);
+        border: 2px solid var(--arcade-green);
+        color: var(--arcade-yellow);
+        padding: 6px 14px;
+        border-radius: 999px;
+        font-size: clamp(0.75rem, 1.8vw, 0.92rem);
+        font-weight: bold;
+        letter-spacing: 0.5px;
+        box-shadow: 0 0 18px rgba(34, 255, 102, 0.45);
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.25s ease, transform 0.25s ease;
+        z-index: 8;
+        white-space: nowrap;
+        max-width: 92%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .concept-toast.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
+
+    .overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(5, 4, 16, 0.86);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 16px;
+        z-index: 10;
+        backdrop-filter: blur(4px);
+    }
+
+    .overlay.hidden {
+        display: none;
+    }
+
+    .arcade-title {
+        font-size: clamp(1.5rem, 3.8vw, 2.3rem);
+        color: var(--arcade-yellow);
+        text-shadow: 0 0 12px rgba(255, 224, 51, 0.65), 3px 3px 0 var(--arcade-pink);
+        margin: 0 0 6px;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+    }
+
+    .arcade-sub {
+        color: #d6dcf5;
+        font-size: 0.92rem;
+        max-width: 440px;
+        line-height: 1.45;
+        margin: 6px 0 10px;
+    }
+
+    .legend-row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 14px;
+        margin: 8px 0 12px;
+        font-size: 0.78rem;
+        color: #b7c2e2;
+    }
+
+    .legend-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        background: rgba(255, 255, 255, 0.06);
+        padding: 3px 8px;
+        border-radius: 4px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        display: inline-block;
+    }
+
+    .btn {
+        background: var(--arcade-pink);
+        border: 2px solid var(--arcade-yellow);
+        color: #fff;
+        padding: 10px 26px;
+        font-family: inherit;
+        font-size: 1.05rem;
+        font-weight: bold;
+        cursor: pointer;
+        margin: 6px;
+        transition: transform 0.12s, background 0.15s, box-shadow 0.15s;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        border-radius: 6px;
+        box-shadow: 0 0 16px rgba(255, 45, 149, 0.45);
+    }
+
+    .btn:hover {
+        background: var(--arcade-yellow);
+        color: #110c2a;
+        transform: scale(1.04);
+        box-shadow: 0 0 22px rgba(255, 224, 51, 0.7);
+    }
+
+    .btn.secondary {
+        background: transparent;
+        border-color: var(--arcade-cyan);
+        color: var(--arcade-cyan);
+        box-shadow: none;
+    }
+
+    .btn.secondary:hover {
+        background: var(--arcade-cyan);
+        color: #070612;
+    }
+
+    .controls-info {
+        margin-top: 10px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 14px;
+        font-size: 0.78rem;
+        color: #9aa3c7;
+    }
+
+    .key {
+        display: inline-block;
+        background: #1a153a;
+        border: 1px solid #59608f;
+        padding: 1px 6px;
+        border-radius: 3px;
+        color: #fff;
+        margin: 0 2px;
+    }
+
+    /* Touch controls for mobile / tablets */
+    .touch-controls {
+        display: none;
+        justify-content: space-between;
+        align-items: center;
+        padding: 6px 4px 0;
+        gap: 10px;
+    }
+
+    @media (hover: none) and (pointer: coarse), (max-width: 640px) {
+        .touch-controls {
+            display: flex;
+        }
+    }
+
+    .dpad {
+        display: grid;
+        grid-template-columns: repeat(3, 44px);
+        grid-template-rows: repeat(2, 40px);
+        gap: 4px;
+    }
+
+    .tbtn {
+        background: rgba(25, 20, 58, 0.9);
+        border: 2px solid var(--arcade-cyan);
+        color: #fff;
+        border-radius: 6px;
+        font-size: 1rem;
+        font-weight: bold;
+        cursor: pointer;
+        user-select: none;
+        -webkit-user-select: none;
+        touch-action: manipulation;
+    }
+
+    .tbtn:active {
+        background: var(--arcade-cyan);
+        color: #070612;
+    }
+
+    .fire-btn {
+        width: 82px;
+        height: 82px;
+        border-radius: 50%;
+        background: rgba(255, 45, 149, 0.85);
+        border: 3px solid var(--arcade-yellow);
+        color: #fff;
+        font-family: inherit;
+        font-weight: bold;
+        font-size: 0.88rem;
+        letter-spacing: 1px;
+        box-shadow: 0 0 14px rgba(255, 45, 149, 0.5);
+        touch-action: manipulation;
+    }
+
+    .fire-btn:active {
+        background: var(--arcade-yellow);
+        color: #110c2a;
+    }
+
+    .logbook {
+        width: 100%;
+        max-width: 860px;
+        margin: 14px 0 6px;
+        background: var(--panel-bg);
+        border: 2px solid rgba(0, 229, 255, 0.4);
+        border-radius: 8px;
+        padding: 14px 16px;
+        box-shadow: 0 0 15px rgba(0, 229, 255, 0.12);
+    }
+
+    .logbook h2 {
+        color: var(--arcade-cyan);
+        text-shadow: 0 0 8px rgba(0, 229, 255, 0.45);
+        margin: 0 0 4px;
+        font-size: 1.15rem;
+        border-bottom: 1px solid rgba(0, 229, 255, 0.25);
+        padding-bottom: 6px;
+    }
+
+    .logbook p {
+        color: #b7c2e2;
+        font-size: 0.85rem;
+        margin: 4px 0;
+    }
+
+    .tokens-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+        gap: 8px;
+        margin-top: 10px;
+    }
+
+    .token-card {
+        background: rgba(4, 4, 14, 0.72);
+        border: 1px solid #35385c;
+        padding: 9px 10px;
+        border-radius: 6px;
+        text-align: center;
+        font-size: 0.82rem;
+        color: #6f769e;
+        transition: all 0.35s ease;
+    }
+
+    .token-card.unlocked {
+        border-color: var(--arcade-green);
+        color: var(--arcade-green);
+        background: rgba(34, 255, 102, 0.09);
+        box-shadow: 0 0 10px rgba(34, 255, 102, 0.25);
+        text-shadow: 0 0 4px rgba(34, 255, 102, 0.4);
+        font-weight: bold;
+    }
+</style>
+<style></style>
+</head>
+<body>
+
+<header>
+    <h1>🐛 Ciempiés de Datos</h1>
+    <div class="subtitle">Historia del videojuego Centipede · Edición Arcade Retro — Dispara al ciempiés articulado entre hongos pixelados y desbloquea los 12 conceptos.</div>
+</header>
+
+<div class="game-shell">
+    <div class="hud-bar">
+        <div class="hud-group">
+            <div class="hud-item">PUNTOS: <span id="score">0</span></div>
+            <div class="hud-item wave-item">OLEADA: <span id="wave">1</span></div>
+            <div class="hud-item lives-item">VIDAS: <span id="lives">3</span></div>
+            <div class="hud-item">CONCEPTOS: <span id="concepts">0</span>/12</div>
+        </div>
+        <div class="hud-group">
+            <button type="button" class="hud-btn" id="btnMusic" title="Activar o silenciar música (M)">🎵 Música</button>
+            <button type="button" class="hud-btn" id="btnSfx" title="Activar o silenciar efectos (N)">🔊 SFX</button>
+            <button type="button" class="hud-btn" id="btnPause" title="Pausar (P)">⏸ Pausa</button>
+        </div>
+    </div>
+
+    <div class="game-container">
+        <canvas id="gameCanvas"></canvas>
+        <div class="crt-overlay"></div>
+        <div class="crt-vignette"></div>
+        <div class="concept-toast" id="conceptToast"></div>
+
+        <div class="overlay" id="startScreen">
+            <h2 class="arcade-title">Ciempiés de Datos</h2>
+            <p class="arcade-sub">Tema: <strong>Historia del videojuego Centipede</strong> (12 conceptos).<br>Al estilo del clásico arcade: los hongos desvían al ciempiés y cada segmento destruido deja un hongo y libera un concepto.</p>
+            <div class="legend-row">
+                <div class="legend-pill"><span class="dot" style="background:#22ff66"></span> Segmento +10 / Concepto</div>
+                <div class="legend-pill"><span class="dot" style="background:#ff3344"></span> Cabeza +100</div>
+                <div class="legend-pill"><span class="dot" style="background:#ff2d95"></span> Araña +300</div>
+            </div>
+            <button class="btn" id="btnStart">▶ Insertar Ficha / Iniciar</button>
+            <div class="controls-info">
+                <div><span class="key">◀ ▲ ▼ ▶</span> / <span class="key">WASD</span> Mover</div>
+                <div><span class="key">Espacio</span> Disparar</div>
+                <div><span class="key">M</span> Música · <span class="key">P</span> Pausa</div>
+            </div>
+        </div>
+
+        <div class="overlay hidden" id="pauseScreen">
+            <h2 class="arcade-title">PAUSA</h2>
+            <p class="arcade-sub">Tómate un respiro. Tu progreso está guardado.</p>
+            <button class="btn" id="btnResume">▶ Continuar</button>
+            <button class="btn secondary" id="btnRestartPause">↻ Reiniciar</button>
+        </div>
+
+        <div class="overlay hidden" id="victoryScreen">
+            <h2 class="arcade-title">¡BITÁCORA COMPLETA!</h2>
+            <p class="arcade-sub" id="victoryText">Has desbloqueado todos los conceptos.</p>
+            <div>
+                <button class="btn" id="btnKeepPlaying">∞ Seguir Jugando</button>
+                <button class="btn secondary" id="btnRestartVictory">↻ Nueva Partida</button>
+            </div>
+        </div>
+
+        <div class="overlay hidden" id="gameOverScreen">
+            <h2 class="arcade-title" style="color:#ff3344; text-shadow: 0 0 12px rgba(255,51,68,0.6), 3px 3px 0 #ffe033;">FIN DEL JUEGO</h2>
+            <p class="arcade-sub" id="gameOverStats">Has perdido todas tus vidas.</p>
+            <button class="btn" id="btnRestart">↻ Reintentar</button>
+        </div>
+    </div>
+
+    <div class="touch-controls">
+        <div class="dpad">
+            <div></div>
+            <button type="button" class="tbtn" data-key="ArrowUp">▲</button>
+            <div></div>
+            <button type="button" class="tbtn" data-key="ArrowLeft">◀</button>
+            <button type="button" class="tbtn" data-key="ArrowDown">▼</button>
+            <button type="button" class="tbtn" data-key="ArrowRight">▶</button>
+        </div>
+        <button type="button" class="fire-btn" data-key="Space">FUEGO</button>
+    </div>
+</div>
+
+<div class="logbook">
+    <h2>📖 Bitácora: Historia del videojuego Centipede</h2>
+    <p>Cada segmento del ciempiés que destruyas desbloqueará una ficha educativa.</p>
+    <div class="tokens-grid" id="tokensGrid"></div>
+</div>
+
+<script>
+// ============================================================================
+// MOTOR DE AUDIO RETRO (Web Audio API — 100% autónomo sin archivos externos)
+// ============================================================================
+class RetroAudio {
+    constructor() {
+        this.ctx = null;
+        this.masterGain = null;
+        this.musicGain = null;
+        this.sfxGain = null;
+        this.musicEnabled = true;
+        this.sfxEnabled = true;
+        this.musicTimer = null;
+        this.musicPlaying = false;
+        this.stepIndex = 0;
+        this.nextNoteTime = 0;
+        this.tempoBpm = 138;
+        this.comboCount = 0;
+        this.lastHitTime = 0;
+        this.noiseBuffer = null;
+    }
+
+    init() {
+        if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return;
+            this.ctx = new AudioCtx();
+            this.masterGain = this.ctx.createGain();
+            this.masterGain.gain.value = 0.65;
+            this.masterGain.connect(this.ctx.destination);
+
+            this.musicGain = this.ctx.createGain();
+            this.musicGain.gain.value = this.musicEnabled ? 0.24 : 0;
+            this.musicGain.connect(this.masterGain);
+
+            this.sfxGain = this.ctx.createGain();
+            this.sfxGain.gain.value = this.sfxEnabled ? 0.55 : 0;
+            this.sfxGain.connect(this.masterGain);
+
+            // Buffer de ruido blanco para percusión, explosiones y hongos
+            const len = this.ctx.sampleRate * 1.2;
+            this.noiseBuffer = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+            const data = this.noiseBuffer.getChannelData(0);
+            for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+        }
+    }
+
+    setMusic(enabled) {
+        this.musicEnabled = enabled;
+        if (this.musicGain && this.ctx) {
+            this.musicGain.gain.setTargetAtTime(enabled ? 0.24 : 0, this.ctx.currentTime, 0.03);
+        }
+    }
+
+    setSfx(enabled) {
+        this.sfxEnabled = enabled;
+        if (this.sfxGain && this.ctx) {
+            this.sfxGain.gain.setTargetAtTime(enabled ? 0.55 : 0, this.ctx.currentTime, 0.02);
+        }
+    }
+
+    // Frecuencia MIDI a Hz
+    midiToHz(m) {
+        return 440 * Math.pow(2, (m - 69) / 12);
+    }
+
+    playTone(type, freqStart, freqEnd, duration, gainVal, targetGain, startTime = null) {
+        if (!this.ctx || !targetGain) return;
+        const t = startTime !== null ? startTime : this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(Math.max(40, freqStart), t);
+        if (freqEnd !== freqStart) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), t + duration);
+        }
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(gainVal, t + 0.006);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+        osc.connect(g);
+        g.connect(targetGain);
+        osc.start(t);
+        osc.stop(t + duration + 0.02);
+    }
+
+    playNoise(duration, filterFreq, gainVal, targetGain, startTime = null, filterType = 'bandpass') {
+        if (!this.ctx || !this.noiseBuffer || !targetGain) return;
+        const t = startTime !== null ? startTime : this.ctx.currentTime;
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.noiseBuffer;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = filterType;
+        filter.frequency.setValueAtTime(filterFreq, t);
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(gainVal, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+        src.connect(filter);
+        filter.connect(g);
+        g.connect(targetGain);
+        src.start(t);
+        src.stop(t + duration + 0.02);
+    }
+
+    // --- EFECTOS DE SONIDO CLÁSICOS ARCADE ---
+    shoot() {
+        if (!this.sfxEnabled) return;
+        this.init();
+        this.playTone('square', 1280, 210, 0.095, 0.24, this.sfxGain);
+        this.playTone('triangle', 640, 140, 0.07, 0.16, this.sfxGain);
+    }
+
+    hitSegment(isHead) {
+        if (!this.sfxEnabled) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        if (now - this.lastHitTime < 1.1) {
+            this.comboCount = Math.min(8, this.comboCount + 1);
+        } else {
+            this.comboCount = 0;
+        }
+        this.lastHitTime = now;
+        const boost = 1 + this.comboCount * 0.07;
+        if (isHead) {
+            this.playTone('sawtooth', 780 * boost, 220, 0.15, 0.28, this.sfxGain);
+            this.playTone('square', 1100 * boost, 440, 0.11, 0.2, this.sfxGain, now + 0.02);
+        } else {
+            this.playTone('square', 520 * boost, 180, 0.09, 0.24, this.sfxGain);
+        }
+        this.playNoise(0.055, 1900, 0.14, this.sfxGain);
+    }
+
+    hitMushroom(destroyed) {
+        if (!this.sfxEnabled) return;
+        this.init();
+        if (destroyed) {
+            this.playTone('triangle', 420, 130, 0.09, 0.26, this.sfxGain);
+            this.playNoise(0.07, 1400, 0.16, this.sfxGain);
+        } else {
+            this.playTone('triangle', 320, 190, 0.045, 0.16, this.sfxGain);
+        }
+    }
+
+    unlockConcept() {
+        if (!this.sfxEnabled) return;
+        this.init();
+        const t = this.ctx.currentTime;
+        const notes = [72, 76, 79, 84]; // C5 E5 G5 C6
+        notes.forEach((n, idx) => {
+            this.playTone('square', this.midiToHz(n), this.midiToHz(n), 0.11, 0.16, this.sfxGain, t + idx * 0.055);
+        });
+    }
+
+    spiderTick() {
+        if (!this.sfxEnabled) return;
+        this.init();
+        this.playTone('sawtooth', 165 + Math.random() * 55, 120, 0.045, 0.055, this.sfxGain);
+    }
+
+    spiderKill() {
+        if (!this.sfxEnabled) return;
+        this.init();
+        const t = this.ctx.currentTime;
+        this.playTone('sawtooth', 920, 260, 0.18, 0.26, this.sfxGain, t);
+        this.playTone('square', 659, 987, 0.14, 0.22, this.sfxGain, t + 0.06);
+        this.playTone('square', 987, 1318, 0.18, 0.22, this.sfxGain, t + 0.14);
+    }
+
+    scurryStep(pitchShift = 0) {
+        if (!this.sfxEnabled) return;
+        this.init();
+        const f = 140 + pitchShift * 14;
+        this.playTone('triangle', f, f * 0.65, 0.03, 0.075, this.sfxGain);
+    }
+
+    playerDie() {
+        if (!this.sfxEnabled) return;
+        this.init();
+        const t = this.ctx.currentTime;
+        this.playNoise(0.55, 520, 0.42, this.sfxGain, t, 'lowpass');
+        this.playTone('sawtooth', 420, 58, 0.52, 0.32, this.sfxGain, t);
+        this.playTone('square', 220, 48, 0.48, 0.18, this.sfxGain, t + 0.04);
+    }
+
+    waveClear() {
+        if (!this.sfxEnabled) return;
+        this.init();
+        const t = this.ctx.currentTime;
+        const seq = [60, 64, 67, 72, 76, 79];
+        seq.forEach((m, i) => {
+            this.playTone('square', this.midiToHz(m), this.midiToHz(m), 0.11, 0.18, this.sfxGain, t + i * 0.07);
+        });
+    }
+
+    victory() {
+        if (!this.sfxEnabled) return;
+        this.init();
+        const t = this.ctx.currentTime;
+        const seq = [
+            { n: 60, d: 0.12 }, { n: 64, d: 0.12 }, { n: 67, d: 0.12 },
+            { n: 72, d: 0.22 }, { n: 67, d: 0.12 }, { n: 72, d: 0.36 }
+        ];
+        let offset = 0;
+        seq.forEach(item => {
+            const hz = this.midiToHz(item.n);
+            this.playTone('square', hz, hz, item.d, 0.2, this.sfxGain, t + offset);
+            this.playTone('triangle', hz * 0.5, hz * 0.5, item.d, 0.18, this.sfxGain, t + offset);
+            offset += item.d + 0.025;
+        });
+    }
+
+    gameOver() {
+        if (!this.sfxEnabled) return;
+        this.init();
+        const t = this.ctx.currentTime;
+        const seq = [67, 65, 64, 62, 60];
+        seq.forEach((m, i) => {
+            const hz = this.midiToHz(m);
+            this.playTone('sawtooth', hz, hz * 0.94, 0.22, 0.2, this.sfxGain, t + i * 0.16);
+        });
+    }
+
+    uiStart() {
+        if (!this.sfxEnabled) return;
+        this.init();
+        const t = this.ctx.currentTime;
+        this.playTone('square', 987.77, 987.77, 0.07, 0.2, this.sfxGain, t);
+        this.playTone('square', 1318.51, 1318.51, 0.22, 0.2, this.sfxGain, t + 0.07);
+    }
+
+    // --- MÚSICA DE FONDO CHIPTUNE ARCADE (Bucle 32 pasos) ---
+    startMusic(bpm = 138) {
+        this.init();
+        this.tempoBpm = bpm;
+        if (this.musicPlaying) return;
+        if (!this.ctx) return;
+        this.musicPlaying = true;
+        this.stepIndex = 0;
+        this.nextNoteTime = this.ctx.currentTime + 0.06;
+        this.musicTimer = setInterval(() => this.scheduleMusic(), 30);
+    }
+
+    stopMusic() {
+        this.musicPlaying = false;
+        if (this.musicTimer) {
+            clearInterval(this.musicTimer);
+            this.musicTimer = null;
+        }
+    }
+
+    setTempo(bpm) {
+        this.tempoBpm = Math.min(176, Math.max(125, bpm));
+    }
+
+    scheduleMusic() {
+        if (!this.musicPlaying || !this.ctx) return;
+        const secondsPerStep = (60.0 / this.tempoBpm) / 2; // corcheas
+        // Patrón estilo arcade 80s en La menor (32 pasos)
+        const bassPattern = [
+            45, 45, 52, 45, 45, 45, 52, 48,
+            41, 41, 48, 41, 41, 41, 48, 43,
+            48, 48, 55, 48, 48, 48, 55, 52,
+            43, 43, 50, 43, 47, 47, 52, 50
+        ];
+        const leadPattern = [
+            69, 0, 72, 74, 76, 0, 74, 72,
+            69, 0, 67, 69, 72, 0, 0, 0,
+            65, 0, 69, 72, 74, 0, 72, 69,
+            67, 0, 71, 74, 76, 74, 71, 67
+        ];
+        const arpPattern = [
+            76, 81, 84, 81, 76, 81, 84, 81,
+            72, 77, 81, 77, 72, 77, 81, 77,
+            76, 79, 84, 79, 76, 79, 84, 79,
+            74, 79, 83, 79, 74, 79, 83, 79
+        ];
+
+        while (this.nextNoteTime < this.ctx.currentTime + 0.14) {
+            const s = this.stepIndex % 32;
+            const t = this.nextNoteTime;
+
+            // Bajo (triángulo cálido)
+            const bassNote = bassPattern[s];
+            if (bassNote > 0) {
+                const hz = this.midiToHz(bassNote);
+                this.playTone('triangle', hz, hz, secondsPerStep * 0.85, 0.34, this.musicGain, t);
+            }
+
+            // Melodía principal (onda cuadrada retro)
+            const leadNote = leadPattern[s];
+            if (leadNote > 0) {
+                const hz = this.midiToHz(leadNote);
+                this.playTone('square', hz, hz, secondsPerStep * 0.78, 0.16, this.musicGain, t);
+            }
+
+            // Arpegio brillante sutil
+            const arpNote = arpPattern[s];
+            if (arpNote > 0 && s % 2 === 1) {
+                const hz = this.midiToHz(arpNote);
+                this.playTone('square', hz, hz, secondsPerStep * 0.45, 0.055, this.musicGain, t);
+            }
+
+            // Percusión retro
+            if (s % 4 === 0) {
+                // Bombo synth
+                this.playTone('sine', 135, 42, 0.09, 0.36, this.musicGain, t);
+            }
+            if (s % 4 === 2) {
+                // Caja / snare
+                this.playNoise(0.065, 1600, 0.14, this.musicGain, t, 'highpass');
+            }
+            // Hi-hat sutil
+            this.playNoise(0.025, 5800, 0.045, this.musicGain, t, 'highpass');
+
+            this.nextNoteTime += secondsPerStep;
+            this.stepIndex++;
+        }
+    }
+}
+
+const audio = new RetroAudio();
+
+// ============================================================================
+// CONFIGURACIÓN DEL JUEGO Y PALETAS POR OLEADA (ESTILO ATARI CENTIPEDE)
+// ============================================================================
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+const concepts = ["Lanzamiento de Centipede (1981)","Diseño por Dona Bailey (1981)","Diseño por Ed Logg (1981)","Publicación por Atari (1981)","Mecánica de pista de bola","Derrota de los ciempiés","Aparición de las arañas","Aparición de las pulgas","Aparición de los escorpiones","Versión para Atari 2600 (1982)","Versión para Atari 5200 (1983)","Secuencia Millipede (1982)"];
+
+// Dimensiones lógicas del tablero estilo arcade (cuadrícula limpia)
+const GRID_COLS = 30;
+const GRID_ROWS = 19;
+const CELL = 28; // 840 x 532 relación ideal ~16:10
+const WORLD_W = GRID_COLS * CELL;
+const WORLD_H = GRID_ROWS * CELL;
+const PLAYER_TOP_ROW = GRID_ROWS - 4; // Zona inferior de movimiento del jugador
+
+canvas.width = WORLD_W;
+canvas.height = WORLD_H;
+
+const WAVE_PALETTES = [
+    {
+        body: '#22ff66', bodyDark: '#0b9e38', head: '#ff3344', headDark: '#9e1120',
+        eye: '#ffe033', leg: '#ffe033', cap: '#ff2d95', capSpot: '#ffe033', stem: '#fff0d4',
+        bullet: '#ffe033', line: 'rgba(0, 229, 255, 0.28)'
+    },
+    {
+        body: '#ffe033', bodyDark: '#b89400', head: '#ff2d95', headDark: '#9c0d56',
+        eye: '#00e5ff', leg: '#22ff66', cap: '#00e5ff', capSpot: '#ffffff', stem: '#e3f9ff',
+        bullet: '#ff2d95', line: 'rgba(255, 224, 51, 0.28)'
+    },
+    {
+        body: '#00e5ff', bodyDark: '#007d9e', head: '#ff6a00', headDark: '#9e3600',
+        eye: '#ffffff', leg: '#ff2d95', cap: '#22ff66', capSpot: '#ffe033', stem: '#e8ffe8',
+        bullet: '#22ff66', line: 'rgba(255, 106, 0, 0.28)'
+    },
+    {
+        body: '#ff44bb', bodyDark: '#9e156e', head: '#22ff66', headDark: '#0b8f36',
+        eye: '#070612', leg: '#00e5ff', cap: '#ff8822', capSpot: '#fff599', stem: '#fff4e0',
+        bullet: '#00e5ff', line: 'rgba(255, 68, 187, 0.28)'
+    }
+];
+
+function getPalette() {
+    return WAVE_PALETTES[(wave - 1) % WAVE_PALETTES.length];
+}
+
+// Estado global
+let score = 0;
+let lives = 3;
+let wave = 1;
+let conceptsUnlocked = 0;
+let victoryShown = false;
+let gameRunning = false;
+let gamePaused = false;
+let animId = null;
+let lastTime = 0;
+let shootCooldown = 0;
+let animClock = 0;
+let shakeTime = 0;
+let shakeIntensity = 0;
+let toastTimer = null;
+let scurryTimer = 0;
+let spiderSpawnTimer = 5.5;
+let spiderBuzzTimer = 0;
+
+const keys = {};
+let stars = [];
+let mushrooms = []; // grid[r][c] -> hp (0..4) o null
+let chains = [];    // arrays de segmentos independientes
+let bullets = [];
+let particles = [];
+let floatingTexts = [];
+let spider = null;
+let player = null;
+
+// --- ESTRELLAS DE FONDO RETRO ---
+function initStars() {
+    stars = [];
+    for (let i = 0; i < 60; i++) {
+        stars.push({
+            x: Math.random() * WORLD_W,
+            y: Math.random() * WORLD_H,
+            size: Math.random() < 0.7 ? 1.5 : 2.5,
+            alpha: 0.25 + Math.random() * 0.55,
+            twinkle: Math.random() * Math.PI * 2
+        });
+    }
+}
+
+// --- UTILIDADES DE CUADRÍCULA ---
+function createEmptyGrid() {
+    const g = [];
+    for (let r = 0; r < GRID_ROWS; r++) {
+        g.push(new Array(GRID_COLS).fill(0));
+    }
+    return g;
+}
+
+function generateMushrooms(keepExisting = false) {
+    if (!keepExisting) mushrooms = createEmptyGrid();
+    const target = keepExisting ? 6 : 26;
+    let placed = 0;
+    let tries = 0;
+    while (placed < target && tries < 300) {
+        tries++;
+        const c = 1 + Math.floor(Math.random() * (GRID_COLS - 2));
+        const r = 1 + Math.floor(Math.random() * (PLAYER_TOP_ROW - 1));
+        if (mushrooms[r][c] === 0) {
+            mushrooms[r][c] = 4; // 4 impactos para destruir (igual al original!)
+            placed++;
+        }
+    }
+}
+
+function hasMushroom(col, row) {
+    if (col < 0 || col >= GRID_COLS || row < 0 || row >= GRID_ROWS) return false;
+    return mushrooms[row][col] > 0;
+}
+
+// --- JUGADOR (BUG BLASTER CLÁSICO) ---
+class Player {
+    constructor() {
+        this.x = WORLD_W / 2;
+        this.y = (GRID_ROWS - 1.5) * CELL;
+        this.radius = CELL * 0.42;
+        this.speed = 265;
+        this.invulnerable = 0;
+        this.muzzleFlash = 0;
+    }
+
+    update(dt) {
+        let vx = 0;
+        let vy = 0;
+        if (keys['ArrowLeft'] || keys['KeyA']) vx -= 1;
+        if (keys['ArrowRight'] || keys['KeyD']) vx += 1;
+        if (keys['ArrowUp'] || keys['KeyW']) vy -= 1;
+        if (keys['ArrowDown'] || keys['KeyS']) vy += 1;
+
+        if (vx !== 0 && vy !== 0) {
+            vx *= 0.7071;
+            vy *= 0.7071;
+        }
+
+        const nextX = this.x + vx * this.speed * dt;
+        const nextY = this.y + vy * this.speed * dt;
+
+        // Límites del área del jugador
+        const clampedX = Math.max(CELL * 0.6, Math.min(WORLD_W - CELL * 0.6, nextX));
+        const clampedY = Math.max(PLAYER_TOP_ROW * CELL + CELL * 0.5, Math.min(WORLD_H - CELL * 0.6, nextY));
+
+        // Colisión sólida con hongos (como en el Centipede original)
+        if (!this.collidesMushroom(clampedX, this.y)) this.x = clampedX;
+        if (!this.collidesMushroom(this.x, clampedY)) this.y = clampedY;
+
+        if (this.invulnerable > 0) this.invulnerable -= dt;
+        if (this.muzzleFlash > 0) this.muzzleFlash -= dt;
+    }
+
+    collidesMushroom(x, y) {
+        const minC = Math.max(0, Math.floor((x - this.radius) / CELL));
+        const maxC = Math.min(GRID_COLS - 1, Math.floor((x + this.radius) / CELL));
+        const minR = Math.max(0, Math.floor((y - this.radius) / CELL));
+        const maxR = Math.min(GRID_ROWS - 1, Math.floor((y + this.radius) / CELL));
+        for (let r = minR; r <= maxR; r++) {
+            for (let c = minC; c <= maxC; c++) {
+                if (mushrooms[r][c] > 0) {
+                    const mx = c * CELL + CELL / 2;
+                    const my = r * CELL + CELL / 2;
+                    if (Math.hypot(x - mx, y - my) < this.radius + CELL * 0.36) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    draw() {
+        if (this.invulnerable > 0 && Math.floor(this.invulnerable * 14) % 2 === 0) return;
+        const p = getPalette();
+        ctx.save();
+        ctx.translate(Math.round(this.x), Math.round(this.y));
+
+        // Sombra suave arcade
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = '#00e5ff';
+
+        // Alas laterales (estilo Bug Blaster Atari)
+        ctx.fillStyle = '#00b8e6';
+        ctx.beginPath();
+        ctx.moveTo(-12, 8);
+        ctx.lineTo(-10, -2);
+        ctx.lineTo(-4, -5);
+        ctx.lineTo(-4, 11);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(12, 8);
+        ctx.lineTo(10, -2);
+        ctx.lineTo(4, -5);
+        ctx.lineTo(4, 11);
+        ctx.closePath();
+        ctx.fill();
+
+        // Cuerpo principal blanco brillante
+        ctx.fillStyle = '#f8fbff';
+        ctx.beginPath();
+        ctx.moveTo(0, -13);
+        ctx.lineTo(-7, 2);
+        ctx.lineTo(-5, 11);
+        ctx.lineTo(5, 11);
+        ctx.lineTo(7, 2);
+        ctx.closePath();
+        ctx.fill();
+
+        // Detalle rojo/rosa en el cañón
+        ctx.fillStyle = p.head;
+        ctx.fillRect(-3, -6, 6, 6);
+        ctx.fillStyle = '#ffe033';
+        ctx.fillRect(-2, -13, 4, 5);
+
+        // Flash al disparar
+        if (this.muzzleFlash > 0) {
+            ctx.shadowColor = '#ffe033';
+            ctx.shadowBlur = 14;
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(0, -15, 5, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // Pequeño propulsor animado
+        const flicker = Math.sin(animClock * 40) > 0 ? 4 : 2;
+        ctx.shadowBlur = 6;
+        ctx.shadowColor = '#ff6a00';
+        ctx.fillStyle = '#ff9900';
+        ctx.fillRect(-3, 11, 6, flicker);
+
+        ctx.restore();
+    }
+}
+
+// --- CIEMPIÉS ARTICULADO (LÓGICA FIEL AL ORIGINAL) ---
+function createWaveCentipede(length = 12) {
+    const startCol = Math.floor(GRID_COLS / 2);
+    const chain = [];
+    for (let i = 0; i < length; i++) {
+        chain.push({
+            col: startCol - i,
+            row: 0,
+            x: (startCol - i) * CELL + CELL / 2,
+            y: CELL / 2,
+            dir: 1,            // 1 derecha, -1 izquierda
+            vDir: 1,           // 1 baja, -1 sube al rebotar abajo
+            inPlayerZone: false,
+            prevCol: startCol - i,
+            prevRow: 0,
+            isHead: i === 0,
+            stepPhase: i * 0.7
+        });
+    }
+    // Asegurar que la cabeza esté dentro del tablero
+    if (chain[0].col < 0) {
+        const shift = -chain[0].col;
+        chain.forEach(s => { s.col += shift; s.x = s.col * CELL + CELL / 2; });
+    }
+    chains = [chain];
+}
+
+let centipedeStepAcc = 0;
+
+function getStepInterval() {
+    // Se acelera por oleada y ligeramente cuando quedan pocos segmentos
+    const remaining = chains.reduce((acc, ch) => acc + ch.length, 0);
+    const base = Math.max(0.068, 0.145 - (wave - 1) * 0.014);
+    return remaining <= 3 ? base * 0.72 : base;
+}
+
+function advanceCentipedeGrid() {
+    const interval = getStepInterval();
+    scurryTimer += interval;
+    if (scurryTimer >= 0.24) {
+        scurryTimer = 0;
+        audio.scurryStep((wave % 4));
+    }
+
+    for (const chain of chains) {
+        if (chain.length === 0) continue;
+
+        // Guardar posiciones previas para que el cuerpo siga a la cabeza
+        for (const seg of chain) {
+            seg.prevCol = seg.col;
+            seg.prevRow = seg.row;
+        }
+
+        // Mover la cabeza
+        const head = chain[0];
+        head.isHead = true;
+        const nextCol = head.col + head.dir;
+        const outOfBounds = nextCol < 0 || nextCol >= GRID_COLS;
+        const blockedByMushroom = !outOfBounds && hasMushroom(nextCol, head.row);
+
+        if (outOfBounds || blockedByMushroom) {
+            head.dir *= -1;
+            let nextRow = head.row + head.vDir;
+
+            if (nextRow >= GRID_ROWS) {
+                nextRow = GRID_ROWS - 2;
+                head.vDir = -1;
+                head.inPlayerZone = true;
+            } else if (head.inPlayerZone && nextRow < PLAYER_TOP_ROW) {
+                nextRow = PLAYER_TOP_ROW + 1;
+                head.vDir = 1;
+            } else if (nextRow < 0) {
+                nextRow = 0;
+                head.vDir = 1;
+            }
+            head.row = nextRow;
+        } else {
+            head.col = nextCol;
+        }
+
+        // Cada segmento sigue al anterior
+        for (let i = 1; i < chain.length; i++) {
+            chain[i].isHead = false;
+            chain[i].col = chain[i - 1].prevCol;
+            chain[i].row = chain[i - 1].prevRow;
+            chain[i].dir = chain[i - 1].dir;
+        }
+    }
+}
+
+function updateCentipedes(dt) {
+    const interval = getStepInterval();
+    centipedeStepAcc += dt;
+    while (centipedeStepAcc >= interval) {
+        centipedeStepAcc -= interval;
+        advanceCentipedeGrid();
+    }
+
+    // Interpolación suave entre celdas para movimiento fluido pero preciso
+    const t = Math.min(1, centipedeStepAcc / interval);
+    for (const chain of chains) {
+        for (const seg of chain) {
+            seg.x = (seg.prevCol + (seg.col - seg.prevCol) * t) * CELL + CELL / 2;
+            seg.y = (seg.prevRow + (seg.row - seg.prevRow) * t) * CELL + CELL / 2;
+            seg.stepPhase += dt * 15;
+        }
+    }
+}
+
+function drawCentipedeSegment(seg, palette) {
+    const r = CELL * 0.41;
+    ctx.save();
+    ctx.translate(Math.round(seg.x), Math.round(seg.y));
+
+    const wiggle = Math.sin(seg.stepPhase) > 0 ? 1 : -1;
+
+    // Patitas animadas a ambos lados (detalle icónico del Centipede!)
+    ctx.strokeStyle = palette.leg;
+    ctx.lineWidth = 2.5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    // Par superior e inferior alternando
+    ctx.moveTo(-4, -r + 1);
+    ctx.lineTo(-4 + wiggle * 3, -r - 4);
+    ctx.moveTo(4, -r + 1);
+    ctx.lineTo(4 - wiggle * 3, -r - 4);
+    ctx.moveTo(-4, r - 1);
+    ctx.lineTo(-4 - wiggle * 3, r + 4);
+    ctx.moveTo(4, r - 1);
+    ctx.lineTo(4 + wiggle * 3, r + 4);
+    ctx.stroke();
+
+    // Cuerpo redondeado con borde oscuro y brillo
+    ctx.shadowBlur = seg.isHead ? 10 : 6;
+    ctx.shadowColor = seg.isHead ? palette.head : palette.body;
+
+    ctx.fillStyle = seg.isHead ? palette.head : palette.body;
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Sombra inferior retro
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = seg.isHead ? palette.headDark : palette.bodyDark;
+    ctx.beginPath();
+    ctx.arc(0, 2, r * 0.72, 0.1 * Math.PI, 0.9 * Math.PI);
+    ctx.fill();
+
+    // Brillo superior
+    ctx.fillStyle = 'rgba(255,255,255,0.45)';
+    ctx.beginPath();
+    ctx.arc(-3, -4, 3, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (seg.isHead) {
+        const face = seg.dir >= 0 ? 1 : -1;
+        // Ojos brillantes expresivos
+        ctx.fillStyle = palette.eye;
+        ctx.beginPath();
+        ctx.arc(face * 4, -4, 2.8, 0, Math.PI * 2);
+        ctx.arc(face * 4, 4, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#070612';
+        ctx.beginPath();
+        ctx.arc(face * 5, -4, 1.3, 0, Math.PI * 2);
+        ctx.arc(face * 5, 4, 1.3, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Antenas/mandíbulas animadas
+        const chomp = Math.sin(seg.stepPhase * 1.4) * 2;
+        ctx.strokeStyle = palette.eye;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(face * r, -3);
+        ctx.lineTo(face * (r + 5), -6 + chomp);
+        ctx.moveTo(face * r, 3);
+        ctx.lineTo(face * (r + 5), 6 - chomp);
+        ctx.stroke();
+    } else {
+        // Anillo interior tipo segmento arcade
+        ctx.fillStyle = palette.leg;
+        ctx.beginPath();
+        ctx.arc(0, 0, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+    }
+
+    ctx.restore();
+}
+
+// --- ARAÑA CLÁSICA (BONUS EN LA ZONA DEL JUGADOR) ---
+class Spider {
+    constructor() {
+        this.fromLeft = Math.random() < 0.5;
+        this.x = this.fromLeft ? -CELL : WORLD_W + CELL;
+        this.y = (PLAYER_TOP_ROW + 1) * CELL + CELL / 2;
+        this.vx = this.fromLeft ? 105 : -105;
+        this.vy = (Math.random() < 0.5 ? 1 : -1) * 95;
+        this.dirTimer = 0.5 + Math.random() * 0.7;
+        this.radius = CELL * 0.46;
+        this.phase = 0;
+    }
+
+    update(dt) {
+        this.phase += dt * 20;
+        this.dirTimer -= dt;
+        if (this.dirTimer <= 0) {
+            this.dirTimer = 0.45 + Math.random() * 0.65;
+            this.vy = (Math.random() < 0.5 ? -1 : 1) * (85 + Math.random() * 55);
+            if (Math.random() < 0.35) this.vx *= -1;
+        }
+
+        this.x += this.vx * dt;
+        this.y += this.vy * dt;
+
+        const minY = (PLAYER_TOP_ROW - 0.3) * CELL;
+        const maxY = WORLD_H - CELL * 0.65;
+        if (this.y < minY) { this.y = minY; this.vy = Math.abs(this.vy); }
+        if (this.y > maxY) { this.y = maxY; this.vy = -Math.abs(this.vy); }
+
+        // A veces come un hongo al pasar
+        const c = Math.floor(this.x / CELL);
+        const r = Math.floor(this.y / CELL);
+        if (c >= 0 && c < GRID_COLS && r >= 0 && r < GRID_ROWS && mushrooms[r][c] > 0 && Math.random() < 0.04) {
+            mushrooms[r][c] = 0;
+        }
+
+        spiderBuzzTimer -= dt;
+        if (spiderBuzzTimer <= 0) {
+            spiderBuzzTimer = 0.24;
+            audio.spiderTick();
+        }
+
+        return this.x < -CELL * 2 || this.x > WORLD_W + CELL * 2;
+    }
+
+    draw() {
+        const w = Math.sin(this.phase) * 3;
+        ctx.save();
+        ctx.translate(Math.round(this.x), Math.round(this.y));
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = '#ff2d95';
+
+        // 8 patas zigzagueantes animadas
+        ctx.strokeStyle = '#ff2d95';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        for (const side of [-1, 1]) {
+            ctx.moveTo(side * 4, -2); ctx.lineTo(side * 12, -9 + w); ctx.lineTo(side * 15, -3 + w);
+            ctx.moveTo(side * 5, 1);  ctx.lineTo(side * 13, 1 - w);  ctx.lineTo(side * 16, 7 - w);
+            ctx.moveTo(side * 4, 4);  ctx.lineTo(side * 11, 10 + w);
+        }
+        ctx.stroke();
+
+        // Cuerpo de la araña
+        ctx.fillStyle = '#ff3344';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 8, 6.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Ojos amarillos arcade
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#ffe033';
+        ctx.fillRect(-4, -3, 3, 3);
+        ctx.fillRect(1, -3, 3, 3);
+        ctx.restore();
+    }
+}
+
+// --- HONGOS PIXELADOS (4 ESTADOS DE DAÑO) ---
+function drawMushroom(col, row, hp, palette) {
+    const x = col * CELL + CELL / 2;
+    const y = row * CELL + CELL / 2;
+
+    ctx.save();
+    ctx.translate(x, y);
+
+    // Tallo
+    const stemH = hp === 1 ? 5 : 9;
+    ctx.fillStyle = palette.stem;
+    ctx.fillRect(-4, 2, 8, stemH);
+
+    // Sombrero (más erosionado conforme baja hp)
+    ctx.fillStyle = palette.cap;
+    ctx.beginPath();
+    if (hp >= 4) {
+        ctx.arc(0, 0, 10.5, Math.PI, 0, false);
+        ctx.lineTo(10.5, 3);
+        ctx.lineTo(-10.5, 3);
+    } else if (hp === 3) {
+        ctx.arc(0, 1, 9.5, Math.PI, 0, false);
+        ctx.lineTo(8, 3);
+        ctx.lineTo(3, 1);
+        ctx.lineTo(-9.5, 3);
+    } else if (hp === 2) {
+        ctx.arc(-1, 2, 8, Math.PI, -0.1, false);
+        ctx.lineTo(7, 3);
+        ctx.lineTo(-8, 3);
+    } else {
+        ctx.arc(0, 3, 5.5, Math.PI, 0, false);
+        ctx.lineTo(5.5, 4);
+        ctx.lineTo(-5.5, 4);
+    }
+    ctx.closePath();
+    ctx.fill();
+
+    // Puntos clásicos del hongo
+    if (hp >= 2) {
+        ctx.fillStyle = palette.capSpot;
+        ctx.fillRect(-5, -5, 3, 3);
+        if (hp >= 3) ctx.fillRect(2, -6, 3, 3);
+        if (hp >= 4) ctx.fillRect(-1, -1, 2.5, 2.5);
+    }
+
+    ctx.restore();
+}
+
+// --- BALAS, PARTÍCULAS Y TEXTOS FLOTANTES ---
+function spawnParticles(x, y, color, count = 12, speed = 150) {
+    for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 40 + Math.random() * speed;
+        particles.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            color,
+            size: 2 + Math.random() * 3,
+            life: 0.35 + Math.random() * 0.4,
+            maxLife: 0.75
+        });
+    }
+}
+
+function addFloatingText(x, y, text, color = '#ffe033', size = 14) {
+    floatingTexts.push({ x, y, text, color, size, life: 0.9, maxLife: 0.9 });
+}
+
+function triggerShake(intensity = 5, duration = 0.16) {
+    shakeIntensity = Math.max(shakeIntensity, intensity);
+    shakeTime = Math.max(shakeTime, duration);
+}
+
+function showConceptToast(text) {
+    const el = document.getElementById('conceptToast');
+    el.textContent = `★ ${text}`;
+    el.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+// --- CONTROL DE PARTIDA ---
+function initGame() {
+    score = 0;
+    lives = 3;
+    wave = 1;
+    conceptsUnlocked = 0;
+    victoryShown = false;
+    shootCooldown = 0;
+    centipedeStepAcc = 0;
+    spiderSpawnTimer = 5.0;
+    spider = null;
+    bullets = [];
+    particles = [];
+    floatingTexts = [];
+    player = new Player();
+    initStars();
+    generateMushrooms(false);
+    createWaveCentipede(12);
+    generateTokenCards();
+    updateHUD();
+    audio.setTempo(138);
+    audio.startMusic(138);
+}
+
+function startNextWave() {
+    wave++;
+    audio.waveClear();
+    audio.setTempo(138 + (wave - 1) * 7);
+    generateMushrooms(true);
+    const len = Math.min(18, 10 + wave * 2);
+    createWaveCentipede(len);
+    addFloatingText(WORLD_W / 2, WORLD_H / 2 - 40, `OLEADA ${wave}!`, '#ffe033', 26);
+    updateHUD();
+}
+
+function shoot() {
+    if (shootCooldown <= 0 && bullets.length < 3 && gameRunning && !gamePaused) {
+        bullets.push({ x: player.x, y: player.y - 14, vy: -640 });
+        player.muzzleFlash = 0.06;
+        shootCooldown = 0.16;
+        audio.shoot();
+    }
+}
+
+function unlockNextConcept() {
+    if (conceptsUnlocked >= concepts.length) return;
+    const text = concepts[conceptsUnlocked];
+    conceptsUnlocked++;
+    const cards = document.querySelectorAll('.token-card');
+    const card = cards[conceptsUnlocked - 1];
+    if (card) {
+        card.classList.add('unlocked');
+        card.textContent = text;
+    }
+    showConceptToast(text);
+    audio.unlockConcept();
+
+    if (conceptsUnlocked === concepts.length && !victoryShown) {
+        victoryShown = true;
+        setTimeout(() => {
+            if (!gameRunning) return;
+            gamePaused = true;
+            audio.stopMusic();
+            audio.victory();
+            document.getElementById('victoryText').textContent =
+                `¡Desbloqueaste los ${concepts.length} conceptos sobre "Historia del videojuego Centipede" con ${score} puntos!`;
+            document.getElementById('victoryScreen').classList.remove('hidden');
+        }, 450);
+    }
+}
+
+function handlePlayerHit() {
+    lives--;
+    audio.playerDie();
+    triggerShake(9, 0.35);
+    spawnParticles(player.x, player.y, '#00e5ff', 28, 220);
+    spawnParticles(player.x, player.y, '#ffe033', 16, 170);
+    updateHUD();
+    if (lives <= 0) {
+        gameOver();
+    } else {
+        player = new Player();
+        player.invulnerable = 2.6;
+        spider = null;
+        spiderSpawnTimer = 6.0;
+    }
+}
+
+function checkCollisions() {
+    const p = getPalette();
+
+    // Balas vs Ciempiés, Hongos y Araña
+    for (let i = bullets.length - 1; i >= 0; i--) {
+        const b = bullets[i];
+        let bulletUsed = false;
+
+        // 1) Bala vs Araña
+        if (spider && Math.hypot(b.x - spider.x, b.y - spider.y) < spider.radius + 5) {
+            score += 300;
+            audio.spiderKill();
+            triggerShake(6, 0.16);
+            spawnParticles(spider.x, spider.y, '#ff2d95', 22, 180);
+            addFloatingText(spider.x, spider.y, '+300', '#ff2d95', 18);
+            spider = null;
+            spiderSpawnTimer = 6.5 + Math.random() * 4;
+            bulletUsed = true;
+            updateHUD();
+        }
+
+        // 2) Bala vs Ciempiés (divide la cadena y crea un hongo)
+        if (!bulletUsed) {
+            for (let ci = chains.length - 1; ci >= 0 && !bulletUsed; ci--) {
+                const chain = chains[ci];
+                for (let si = 0; si < chain.length; si++) {
+                    const seg = chain[si];
+                    if (Math.hypot(b.x - seg.x, b.y - seg.y) < CELL * 0.48) {
+                        const pts = seg.isHead ? 100 : 10;
+                        score += pts;
+                        audio.hitSegment(seg.isHead);
+                        triggerShake(seg.isHead ? 5 : 2.5, 0.1);
+                        spawnParticles(seg.x, seg.y, seg.isHead ? p.head : p.body, 14, 150);
+                        addFloatingText(seg.x, seg.y, `+${pts}`, seg.isHead ? '#ffe033' : '#22ff66', seg.isHead ? 16 : 13);
+
+                        // Crear un hongo en el lugar donde fue destruido el segmento
+                        if (seg.row >= 0 && seg.row < GRID_ROWS && seg.col >= 0 && seg.col < GRID_COLS) {
+                            mushrooms[seg.row][seg.col] = 4;
+                        }
+
+                        // Dividir cadena en dos si fue un segmento intermedio
+                        const leftPart = chain.slice(0, si);
+                        const rightPart = chain.slice(si + 1);
+                        chains.splice(ci, 1);
+                        if (leftPart.length > 0) chains.push(leftPart);
+                        if (rightPart.length > 0) {
+                            rightPart[0].isHead = true;
+                            chains.push(rightPart);
+                        }
+
+                        unlockNextConcept();
+                        updateHUD();
+                        bulletUsed = true;
+                        break;
+                    }
+                }
+            }
+        }
+
+        // 3) Bala vs Hongos
+        if (!bulletUsed) {
+            const c = Math.floor(b.x / CELL);
+            const r = Math.floor(b.y / CELL);
+            if (c >= 0 && c < GRID_COLS && r >= 0 && r < GRID_ROWS && mushrooms[r][c] > 0) {
+                mushrooms[r][c]--;
+                const mx = c * CELL + CELL / 2;
+                const my = r * CELL + CELL / 2;
+                if (mushrooms[r][c] <= 0) {
+                    score += 5;
+                    audio.hitMushroom(true);
+                    spawnParticles(mx, my, p.cap, 10, 120);
+                    addFloatingText(mx, my, '+5', p.capSpot, 11);
+                } else {
+                    audio.hitMushroom(false);
+                    spawnParticles(mx, my, p.cap, 4, 80);
+                }
+                updateHUD();
+                bulletUsed = true;
+            }
+        }
+
+        if (bulletUsed) {
+            bullets.splice(i, 1);
+        }
+    }
+
+    // Jugador vs Ciempiés / Araña
+    if (player.invulnerable <= 0) {
+        let hit = false;
+        for (const chain of chains) {
+            for (const seg of chain) {
+                if (Math.hypot(player.x - seg.x, player.y - seg.y) < player.radius + CELL * 0.34) {
+                    hit = true;
+                    break;
+                }
+            }
+            if (hit) break;
+        }
+        if (!hit && spider && Math.hypot(player.x - spider.x, player.y - spider.y) < player.radius + spider.radius * 0.8) {
+            hit = true;
+        }
+        if (hit) handlePlayerHit();
+    }
+
+    // Siguiente oleada si no quedan segmentos
+    if (chains.length === 0) {
+        startNextWave();
+    }
+}
+
+function updateHUD() {
+    document.getElementById('score').textContent = score;
+    document.getElementById('lives').textContent = lives;
+    document.getElementById('wave').textContent = wave;
+    document.getElementById('concepts').textContent = Math.min(conceptsUnlocked, concepts.length);
+}
+
+function generateTokenCards() {
+    const grid = document.getElementById('tokensGrid');
+    grid.innerHTML = '';
+    concepts.forEach((_, idx) => {
+        const card = document.createElement('div');
+        card.className = 'token-card';
+        card.textContent = `[ FICHA ${idx + 1} ]`;
+        grid.appendChild(card);
+    });
+}
+
+function gameOver() {
+    gameRunning = false;
+    audio.stopMusic();
+    audio.gameOver();
+    document.getElementById('gameOverStats').textContent =
+        `Puntuación final: ${score} · Oleada ${wave} · Conceptos: ${Math.min(conceptsUnlocked, concepts.length)}/${concepts.length}`;
+    document.getElementById('gameOverScreen').classList.remove('hidden');
+}
+
+// --- RENDERIZADO ---
+function render() {
+    const p = getPalette();
+
+    ctx.save();
+    if (shakeTime > 0) {
+        const dx = (Math.random() - 0.5) * shakeIntensity * 2;
+        const dy = (Math.random() - 0.5) * shakeIntensity * 2;
+        ctx.translate(dx, dy);
+    }
+
+    // Fondo profundo arcade
+    ctx.fillStyle = '#04030d';
+    ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+
+    // Estrellas sutiles parpadeantes
+    for (const st of stars) {
+        const tw = 0.6 + 0.4 * Math.sin(animClock * 2.5 + st.twinkle);
+        ctx.fillStyle = `rgba(210, 225, 255, ${st.alpha * tw})`;
+        ctx.fillRect(st.x, st.y, st.size, st.size);
+    }
+
+    // Cuadrícula sutil retro
+    ctx.strokeStyle = 'rgba(255,255,255,0.03)';
+    ctx.lineWidth = 1;
+    for (let c = 1; c < GRID_COLS; c++) {
+        ctx.beginPath();
+        ctx.moveTo(c * CELL, 0);
+        ctx.lineTo(c * CELL, WORLD_H);
+        ctx.stroke();
+    }
+
+    // Línea divisoria de la zona del jugador
+    ctx.save();
+    ctx.strokeStyle = p.line;
+    ctx.lineWidth = 2;
+    ctx.setLineDash([8, 8]);
+    ctx.beginPath();
+    ctx.moveTo(0, PLAYER_TOP_ROW * CELL);
+    ctx.lineTo(WORLD_W, PLAYER_TOP_ROW * CELL);
+    ctx.stroke();
+    ctx.restore();
+
+    // Hongos
+    for (let r = 0; r < GRID_ROWS; r++) {
+        for (let c = 0; c < GRID_COLS; c++) {
+            if (mushrooms[r][c] > 0) drawMushroom(c, r, mushrooms[r][c], p);
+        }
+    }
+
+    // Ciempiés
+    for (const chain of chains) {
+        // Dibujar del final hacia la cabeza para que la cabeza quede arriba
+        for (let i = chain.length - 1; i >= 0; i--) {
+            drawCentipedeSegment(chain[i], p);
+        }
+    }
+
+    // Araña
+    if (spider) spider.draw();
+
+    // Balas láser retro
+    for (const b of bullets) {
+        ctx.save();
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = p.bullet;
+        ctx.fillStyle = p.bullet;
+        ctx.fillRect(b.x - 2, b.y - 8, 4, 16);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(b.x - 1, b.y - 6, 2, 10);
+        ctx.restore();
+    }
+
+    // Jugador
+    if (player) player.draw();
+
+    // Partículas
+    for (const pt of particles) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+        ctx.fillStyle = pt.color;
+        ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size);
+        ctx.restore();
+    }
+
+    // Textos flotantes de puntaje
+    for (const ft of floatingTexts) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+        ctx.fillStyle = ft.color;
+        ctx.font = `bold ${ft.size}px "Courier New", monospace`;
+        ctx.textAlign = 'center';
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
+    }
+
+    ctx.restore();
+}
+
+// --- LOOP PRINCIPAL ---
+function gameLoop(timestamp) {
+    if (!gameRunning) return;
+    const dt = Math.min((timestamp - lastTime) / 1000, 0.05);
+    lastTime = timestamp;
+
+    if (!gamePaused) {
+        animClock += dt;
+        if (shootCooldown > 0) shootCooldown -= dt;
+        if (shakeTime > 0) shakeTime -= dt;
+
+        if (keys['Space']) shoot();
+
+        player.update(dt);
+        updateCentipedes(dt);
+
+        // Aparición periódica de la araña
+        if (!spider) {
+            spiderSpawnTimer -= dt;
+            if (spiderSpawnTimer <= 0) {
+                spider = new Spider();
+                spiderSpawnTimer = 7.5 + Math.random() * 5;
+            }
+        } else if (spider.update(dt)) {
+            spider = null;
+        }
+
+        // Balas
+        for (let i = bullets.length - 1; i >= 0; i--) {
+            bullets[i].y += bullets[i].vy * dt;
+            if (bullets[i].y < -16) bullets.splice(i, 1);
+        }
+
+        // Partículas
+        for (let i = particles.length - 1; i >= 0; i--) {
+            const pt = particles[i];
+            pt.x += pt.vx * dt;
+            pt.y += pt.vy * dt;
+            pt.life -= dt;
+            if (pt.life <= 0) particles.splice(i, 1);
+        }
+
+        // Textos flotantes
+        for (let i = floatingTexts.length - 1; i >= 0; i--) {
+            const ft = floatingTexts[i];
+            ft.y -= 34 * dt;
+            ft.life -= dt;
+            if (ft.life <= 0) floatingTexts.splice(i, 1);
+        }
+
+        checkCollisions();
+    }
+
+    render();
+    animId = requestAnimationFrame(gameLoop);
+}
+
+function startGame() {
+    if (animId) cancelAnimationFrame(animId);
+    document.getElementById('startScreen').classList.add('hidden');
+    document.getElementById('gameOverScreen').classList.add('hidden');
+    document.getElementById('pauseScreen').classList.add('hidden');
+    document.getElementById('victoryScreen').classList.add('hidden');
+    gameRunning = true;
+    gamePaused = false;
+    audio.uiStart();
+    initGame();
+    lastTime = performance.now();
+    animId = requestAnimationFrame(gameLoop);
+}
+
+function togglePause() {
+    if (!gameRunning) return;
+    gamePaused = !gamePaused;
+    document.getElementById('pauseScreen').classList.toggle('hidden', !gamePaused);
+    if (gamePaused) {
+        audio.stopMusic();
+    } else if (audio.musicEnabled) {
+        audio.startMusic(138 + (wave - 1) * 7);
+        lastTime = performance.now();
+    }
+}
+
+// --- EVENTOS DE TECLADO Y BOTONES ---
+function updateAudioButtons() {
+    const mBtn = document.getElementById('btnMusic');
+    const sBtn = document.getElementById('btnSfx');
+    mBtn.textContent = audio.musicEnabled ? '🎵 Música' : '🎵 Mute';
+    mBtn.classList.toggle('muted', !audio.musicEnabled);
+    sBtn.textContent = audio.sfxEnabled ? '🔊 SFX' : '🔇 SFX';
+    sBtn.classList.toggle('muted', !audio.sfxEnabled);
+}
+
+window.addEventListener('keydown', (e) => {
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+        e.preventDefault();
+    }
+    if (e.code === 'KeyM') {
+        audio.init();
+        audio.setMusic(!audio.musicEnabled);
+        updateAudioButtons();
+        return;
+    }
+    if (e.code === 'KeyN') {
+        audio.init();
+        audio.setSfx(!audio.sfxEnabled);
+        updateAudioButtons();
+        return;
+    }
+    if (e.code === 'KeyP' && gameRunning) {
+        togglePause();
+        return;
+    }
+    keys[e.code] = true;
+    if (e.code === 'Space' && gameRunning && !gamePaused) shoot();
+});
+
+window.addEventListener('keyup', (e) => {
+    keys[e.code] = false;
+});
+
+// Controles táctiles
+document.querySelectorAll('[data-key]').forEach(btn => {
+    const k = btn.getAttribute('data-key');
+    const down = (e) => { e.preventDefault(); audio.init(); keys[k] = true; if (k === 'Space') shoot(); };
+    const up = (e) => { e.preventDefault(); keys[k] = false; };
+    btn.addEventListener('pointerdown', down);
+    btn.addEventListener('pointerup', up);
+    btn.addEventListener('pointercancel', up);
+    btn.addEventListener('pointerleave', up);
+});
+
+document.getElementById('btnMusic').addEventListener('click', () => {
+    audio.init();
+    audio.setMusic(!audio.musicEnabled);
+    if (audio.musicEnabled && gameRunning && !gamePaused) {
+        audio.startMusic(138 + (wave - 1) * 7);
+    }
+    updateAudioButtons();
+});
+
+document.getElementById('btnSfx').addEventListener('click', () => {
+    audio.init();
+    audio.setSfx(!audio.sfxEnabled);
+    updateAudioButtons();
+});
+
+document.getElementById('btnPause').addEventListener('click', togglePause);
+document.getElementById('btnStart').addEventListener('click', startGame);
+document.getElementById('btnRestart').addEventListener('click', startGame);
+document.getElementById('btnRestartPause').addEventListener('click', startGame);
+document.getElementById('btnRestartVictory').addEventListener('click', startGame);
+document.getElementById('btnResume').addEventListener('click', togglePause);
+document.getElementById('btnKeepPlaying').addEventListener('click', () => {
+    document.getElementById('victoryScreen').classList.add('hidden');
+    gamePaused = false;
+    if (audio.musicEnabled) audio.startMusic(138 + (wave - 1) * 7);
+    lastTime = performance.now();
+});
+
+// Vista previa inicial estética antes de pulsar Iniciar
+initStars();
+mushrooms = createEmptyGrid();
+generateMushrooms(false);
+createWaveCentipede(12);
+generateTokenCards();
+updateAudioButtons();
+render();
+</script>
+<footer style='max-width:760px;margin:18px auto 8px;padding:0 12px;font:13px/1.5 system-ui,sans-serif;color:#cfc6ff;text-align:center;opacity:.85'>Diseñado por Juan Guillermo Rivera Berrío con tecnología Claude 5.5 Haiku y asistencia de OpenCode</footer></body>
+</html>

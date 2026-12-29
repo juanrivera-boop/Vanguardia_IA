@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Salto de Plataformas · Historia del videojuego Bubble Bobble</title>
+<style>
+:root{
+  --bg:#0b0920;
+  --panel:#131032;
+  --panel-deep:#0a081e;
+  --border:rgba(56,214,232,.32);
+  --cyan:#38d6e8;
+  --pink:#ff3b8d;
+  --gold:#ffd43b;
+  --mint:#38e59b;
+  --text:#f4f7ff;
+  --muted:#a0add1;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background:radial-gradient(circle at 22% 0%,#261a5e,var(--bg) 62%);
+  color:var(--text);
+  min-height:100vh;
+  padding:14px;
+}
+.wrap{max-width:1180px;margin:0 auto}
+header{
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:10px;margin-bottom:12px;padding-bottom:10px;
+  border-bottom:1px solid var(--border);
+}
+h1{font-size:1.25rem;color:var(--gold);text-shadow:0 2px 0 #5c1f42}
+.header-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{
+  font-size:.72rem;font-weight:800;padding:4px 10px;border-radius:999px;
+  background:rgba(255,212,59,.14);border:1px solid rgba(255,212,59,.45);
+  color:var(--gold);letter-spacing:.04em;
+}
+.vol-wrap{
+  display:flex;align-items:center;gap:5px;
+  background:rgba(255,255,255,.06);border:1px solid var(--border);
+  border-radius:8px;padding:4px 8px;font-size:.74rem;color:var(--muted);
+}
+.vol-wrap input[type="range"]{width:58px;accent-color:var(--gold);cursor:pointer}
+.layout{
+  display:grid;
+  grid-template-columns:minmax(0,1.65fr) minmax(270px,1fr);
+  gap:16px;align-items:start;
+}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}
+.card{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:14px;padding:12px;
+  box-shadow:0 12px 28px rgba(0,0,0,.38);
+}
+.hud{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  gap:10px;margin-bottom:8px;padding:8px 12px;
+  background:var(--panel-deep);border:1px solid rgba(255,255,255,.06);
+  border-radius:10px;font-size:.86rem;
+}
+.hud-stats{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.hud strong{color:var(--cyan);margin-left:3px}
+.combo-pill{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:2px 8px;border-radius:99px;
+  background:rgba(255,212,59,.16);border:1px solid rgba(255,212,59,.5);
+  color:var(--gold);font-weight:800;font-size:.76rem;
+  opacity:0;transform:scale(.85);transition:all .2s ease;
+}
+.combo-pill.show{opacity:1;transform:scale(1)}
+.bar{
+  height:6px;background:rgba(255,255,255,.08);
+  border-radius:99px;overflow:hidden;margin-bottom:10px;
+}
+.fill{
+  height:100%;width:0;
+  background:linear-gradient(90deg,var(--cyan),var(--mint),var(--gold));
+  transition:width .35s ease;
+}
+.btn{
+  background:linear-gradient(135deg,#38d6e8,#22b8cf);
+  color:#081226;border:none;border-radius:8px;
+  padding:7px 15px;font-weight:800;cursor:pointer;
+  transition:transform .12s,filter .12s;
+}
+.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.btn-g{
+  background:rgba(255,255,255,.08);color:#fff;
+  border:1px solid var(--border);border-radius:8px;
+  padding:6px 11px;font-weight:600;font-size:.82rem;cursor:pointer;
+  transition:background .15s,border-color .15s;
+}
+.btn-g:hover{background:rgba(255,255,255,.15)}
+.btn-g.active{
+  background:rgba(56,229,155,.16);
+  border-color:rgba(56,229,155,.6);
+  color:#b2f2d6;
+}
+.btn-g.muted{
+  background:rgba(255,59,141,.14);
+  border-color:rgba(255,59,141,.48);
+  color:#ffc2da;
+}
+.stage{
+  position:relative;width:100%;aspect-ratio:16/10;min-height:300px;
+  background:#120d36;border-radius:12px;overflow:hidden;
+  border:2px solid rgba(56,214,232,.48);
+  box-shadow:inset 0 0 28px rgba(0,0,0,.45);
+}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+.ov{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  background:radial-gradient(circle at center,rgba(19,14,52,.82),rgba(8,6,24,.94));
+  backdrop-filter:blur(3px);
+  text-align:center;padding:20px;gap:12px;
+}
+.ov.hidden{display:none}
+.ov-badge{
+  font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--mint);background:rgba(56,229,155,.12);
+  border:1px solid rgba(56,229,155,.4);
+  padding:4px 10px;border-radius:99px;
+}
+.ov h2{
+  font-size:1.95rem;color:var(--gold);
+  text-shadow:0 3px 0 #7a1c4d,0 6px 20px rgba(0,0,0,.6);
+  letter-spacing:.02em;
+}
+.ov-hint{font-size:.78rem;color:#cbd5e1;opacity:.92}
+.touch{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:8px;margin-top:10px;padding:8px 10px;
+  background:var(--panel-deep);border-radius:10px;
+  border:1px solid rgba(255,255,255,.06);
+}
+.tbtn{
+  min-width:44px;height:40px;border-radius:9px;
+  background:rgba(56,214,232,.14);border:1px solid var(--cyan);
+  color:#fff;font-weight:800;cursor:pointer;user-select:none;touch-action:none;
+  transition:transform .08s,background .12s;
+}
+.tbtn:active{transform:scale(.94);background:rgba(56,214,232,.32)}
+.tbtn-action{
+  padding:0 16px;border-color:var(--pink);
+  background:rgba(255,59,141,.22);
+}
+.spot{
+  background:linear-gradient(135deg,rgba(56,214,232,.14),rgba(56,229,155,.07));
+  border:1px solid var(--cyan);border-radius:10px;padding:11px;margin:10px 0;
+}
+.list{display:flex;flex-direction:column;gap:7px;max-height:390px;overflow-y:auto;padding-right:2px}
+.row{
+  padding:8px 10px;border-radius:8px;background:var(--panel-deep);
+  border:1px solid rgba(255,255,255,.08);font-size:.82rem;
+  transition:border-color .2s,background .2s;
+}
+.row.on{border-color:rgba(56,229,155,.5);background:rgba(56,229,155,.1);cursor:pointer}
+.row.on:hover{border-color:var(--gold)}
+.row.off{color:#6d7ca3}
+</style>
+<style></style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>🫧 Salto de Plataformas — Historia del videojuego Bubble Bobble</h1>
+      <small style="color:var(--muted)">Salta entre plataformas y lanza burbujas para estallar los conceptos antes de que te atrapen los drones.</small>
+    </div>
+    <div class="header-right">
+      <span class="pill">Edición Arcade · 1986</span>
+      <button type="button" class="btn-g active" id="musicBtn" title="Activar/desactivar música de fondo">🎵 Música</button>
+      <button type="button" class="btn-g active" id="muteBtn" title="Activar/desactivar efectos">🔊 SFX</button>
+      <div class="vol-wrap" title="Volumen general">
+        <span>Vol</span>
+        <input type="range" id="volRange" min="0" max="100" step="5" value="70">
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <div class="card">
+      <div class="hud">
+        <div class="hud-stats">
+          <span>Puntos:<strong id="sc">0</strong></span>
+          <span>Vidas:<strong id="lv" style="color:var(--gold)">3</strong></span>
+          <span>Fichas:<strong id="un" style="color:var(--mint)">0/10</strong></span>
+          <span class="combo-pill" id="comboPill">🔥 x1</span>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button type="button" class="btn" id="playBtn">▶ Jugar</button>
+          <button type="button" class="btn-g" id="rstBtn">↻</button>
+        </div>
+      </div>
+      <div class="bar"><div class="fill" id="pf"></div></div>
+      <div class="stage" id="wrap">
+        <canvas id="game-canvas"></canvas>
+        <div class="ov" id="ov">
+          <span class="ov-badge">Bubble Arcade · Ruta de Plataformas</span>
+          <h2 id="ovT">Salto de Plataformas</h2>
+          <p id="ovP" style="color:#e2e8f0;max-width:440px">Tema: Historia del videojuego Bubble Bobble (10 fichas).</p>
+          <p class="ov-hint">← → / A D: mover · ↑ / W: saltar · Espacio / F: burbuja o salto</p>
+          <button type="button" class="btn" id="ovB">▶ Iniciar</button>
+        </div>
+      </div>
+      <div class="touch">
+        <div style="display:flex;gap:6px">
+          <button type="button" class="tbtn" data-k="ArrowLeft" aria-label="Izquierda">◀</button>
+          <button type="button" class="tbtn" data-k="ArrowUp" aria-label="Saltar">▲</button>
+          <button type="button" class="tbtn" data-k="ArrowRight" aria-label="Derecha">▶</button>
+        </div>
+        <span style="font-size:.75rem;color:var(--muted)">← → mover · ↑ saltar · Espacio burbuja</span>
+        <button type="button" class="tbtn tbtn-action" data-k="Space">🫧 BURBUJA</button>
+      </div>
+    </div>
+
+    <aside class="card">
+      <h3 style="color:var(--gold);font-size:.95rem">📖 Bitácora: Historia del videojuego Bubble Bobble</h3>
+      <div class="spot">
+        <strong id="spT">Juega para descubrir conceptos</strong>
+        <p id="spD" style="font-size:.82rem;color:#dbeafe;margin-top:4px">Estalla las burbujas doradas para desbloquear cada ficha.</p>
+      </div>
+      <div class="list" id="lst"></div>
+    </aside>
+  </div>
+</div>
+
+<script>
+const PACK = {"topic":"Historia del videojuego Bubble Bobble","cards":[{"title":"Lanzamiento original","category":"Historia","fact":"Bubble Bobble fue lanzado por Taito en los salones recreativos en el año 1986."},{"title":"Protagonistas dinosaurios","category":"Personajes","fact":"Los jugadores controlan a Bub y Bob, dos hermanos transformados en pequeños dragones expulsores de burbujas."},{"title":"Mecánica principal","category":"Jugabilidad","fact":"El objetivo de cada nivel es atrapar a los enemigos dentro de burbujas y luego reventarlas saltando sobre ellas."},{"title":"Diseño de niveles","category":"Diseño","fact":"El juego cuenta con un total de 100 pantallas estáticas de plataformas sin desplazamiento lateral."},{"title":"Frutas y coleccionables","category":"Puntuación","fact":"Al derrotar enemigos o cumplir condiciones, aparecen diversas frutas y objetos que otorgan puntos y bonificaciones."},{"title":"Ítems especiales","category":"Potenciadores","fact":"Existen paraguas, zapatos y bastones mágicos que aumentan la velocidad de movimiento o saltan múltiples niveles."},{"title":"El monstruo Baron von Blubba","category":"Amenazas","fact":"Si el jugador tarda demasiado en completar un nivel, aparece un fantasma invencible para forzar el ritmo."},{"title":"Múltiples finales","category":"Secretos","fact":"El juego ofrece diferentes finales dependiendo de si se juega en solitario, en cooperativo o si se descubren códigos ocultos."},{"title":"Ports y conversiones","category":"Industria","fact":"Debido a su enorme éxito, fue adaptado a casi todas las computadoras y consolas domésticas de 8 y 16 bits."},{"title":"Legado y secuelas","category":"Influencia","fact":"Su éxito dio origen a la saga Puzzle Bobble y consolidó a Taito como referente en los juegos arcade cooperativos."}]};
+const appState = {
+  topic: PACK.topic,
+  cards: PACK.cards,
+  unlocked: new Set(),
+  spotlightIdx: -1,
+  soundOn: true,
+  musicOn: true,
+  volume: 0.7
+};
+
+/* =========================================================
+   MOTOR DE AUDIO ARCADE + MÚSICA CHIPTUNE (Bubble Bobble style)
+   ========================================================= */
+const AudioFX = (() => {
+  let ctx = null, master = null, sfxBus = null, musicBus = null, noiseBuf = null;
+  let musicTimer = null, step = 0, musicPlaying = false;
+
+  function ensure() {
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      ctx = new AC();
+      master = ctx.createGain();
+      master.gain.value = appState.volume;
+      master.connect(ctx.destination);
+
+      sfxBus = ctx.createGain();
+      sfxBus.gain.value = appState.soundOn ? 1 : 0;
+      sfxBus.connect(master);
+
+      musicBus = ctx.createGain();
+      musicBus.gain.value = appState.musicOn ? 0.38 : 0;
+      musicBus.connect(master);
+
+      const len = Math.floor(ctx.sampleRate * 0.5);
+      noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const d = noiseBuf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    }
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    return ctx;
+  }
+
+  function setVolume(v) {
+    appState.volume = Math.max(0, Math.min(1, v));
+    if (master && ctx) master.gain.setTargetAtTime(appState.volume, ctx.currentTime, 0.03);
+  }
+  function setSfxEnabled(on) {
+    appState.soundOn = on;
+    if (sfxBus && ctx) sfxBus.gain.setTargetAtTime(on ? 1 : 0, ctx.currentTime, 0.02);
+  }
+  function setMusicEnabled(on) {
+    appState.musicOn = on;
+    if (musicBus && ctx) musicBus.gain.setTargetAtTime(on ? 0.38 : 0, ctx.currentTime, 0.05);
+  }
+
+  function tone(freq, dur = 0.1, type = 'square', vol = 0.12, delay = 0, slideTo = null, bus = null, filterFreq = 0) {
+    const c = ensure(); if (!c) return;
+    const t = c.currentTime + delay;
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, t);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.007);
+    g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+    if (filterFreq > 0) {
+      const f = c.createBiquadFilter();
+      f.type = 'lowpass'; f.frequency.setValueAtTime(filterFreq, t);
+      o.connect(f); f.connect(g);
+    } else {
+      o.connect(g);
+    }
+    g.connect(bus || sfxBus);
+    o.start(t); o.stop(t + dur + 0.03);
+  }
+
+  function noise(dur = 0.12, vol = 0.1, freq = 1400, q = 1.2, delay = 0, type = 'bandpass', bus = null) {
+    const c = ensure(); if (!c || !noiseBuf) return;
+    const t = c.currentTime + delay;
+    const s = c.createBufferSource(); s.buffer = noiseBuf;
+    const f = c.createBiquadFilter(); f.type = type; f.frequency.setValueAtTime(freq, t); f.Q.value = q;
+    const g = c.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    s.connect(f); f.connect(g); g.connect(bus || sfxBus);
+    s.start(t); s.stop(t + dur + 0.02);
+  }
+
+  // ---- Banda sonora original bouncy/alegre en Fa Mayor (inspirada en arcade 1986) ----
+  const N = {
+    C3:130.81,D3:146.83,E3:164.81,F3:174.61,G3:196.00,A3:220.00,Bb3:233.08,C4:261.63,
+    D4:293.66,E4:329.63,F4:349.23,G4:392.00,A4:440.00,Bb4:466.16,C5:523.25,
+    D5:587.33,E5:659.25,F5:698.46,G5:783.99,A5:880.00,Bb5:932.33,C6:1046.50
+  };
+
+  // 64 corcheas (8 compases alegres y saltarines)
+  const MELODY = [
+    // F
+    N.A4,N.C5,N.F5,0, N.E5,N.D5,N.C5,0,
+    // C
+    N.G4,N.C5,N.E5,0, N.D5,N.C5,N.Bb4,0,
+    // Dm
+    N.A4,N.D5,N.F5,0, N.E5,N.D5,N.A4,0,
+    // Bb -> C
+    N.Bb4,N.D5,N.F5,N.E5, N.C5,0,N.G4,0,
+    // F
+    N.F5,0,N.E5,N.D5, N.C5,N.A4,N.F4,0,
+    // Bb
+    N.D5,0,N.F5,N.D5, N.C5,0,N.Bb4,0,
+    // Gm -> C
+    N.G4,N.Bb4,N.D5,N.G5, N.E5,N.C5,N.G4,N.Bb4,
+    // F final bouncy
+    N.A4,N.C5,N.F5,N.A5, N.F5,0,0,0
+  ];
+
+  const BASS = [
+    // F
+    N.F3,0,N.C4,0, N.F3,0,N.C3,N.E3,
+    // C
+    N.C3,0,N.G3,0, N.C3,0,N.G3,N.Bb3,
+    // Dm
+    N.D3,0,N.A3,0, N.D3,0,N.A3,0,
+    // Bb -> C
+    N.Bb3,0,N.F3,0, N.C3,0,N.G3,0,
+    // F
+    N.F3,0,N.C4,0, N.A3,0,N.F3,0,
+    // Bb
+    N.Bb3,0,N.F3,0, N.Bb3,0,N.D3,N.F3,
+    // Gm -> C
+    N.G3,0,N.D3,0, N.C3,0,N.G3,N.C4,
+    // F
+    N.F3,0,N.C3,0, N.F3,0,N.C3,0
+  ];
+
+  const SPARKLE = [
+    N.F5,0,0,N.C5, N.A4,0,N.C5,0,
+    N.E5,0,0,N.C5, N.G4,0,N.C5,0,
+    N.D5,0,0,N.A4, N.F4,0,N.A4,0,
+    N.F5,0,N.D5,0, N.E5,0,N.G4,0,
+    N.A5,0,0,N.F5, N.C5,0,N.A4,0,
+    N.F5,0,0,N.D5, N.Bb4,0,N.F4,0,
+    N.G5,0,N.D5,0, N.G5,0,N.E5,0,
+    N.F5,0,N.C5,0, N.F5,0,0,0
+  ];
+
+  function playKick(t) {
+    const c = ensure(); if (!c) return;
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(160, t);
+    o.frequency.exponentialRampToValueAtTime(48, t + 0.08);
+    g.gain.setValueAtTime(0.42, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+    o.connect(g); g.connect(musicBus);
+    o.start(t); o.stop(t + 0.12);
+  }
+  function playSnare(t) {
+    const c = ensure(); if (!c || !noiseBuf) return;
+    const s = c.createBufferSource(); s.buffer = noiseBuf;
+    const f = c.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 1500;
+    const g = c.createGain(); g.gain.setValueAtTime(0.18, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.075);
+    s.connect(f); f.connect(g); g.connect(musicBus);
+    s.start(t); s.stop(t + 0.085);
+  }
+  function playHat(t, accent) {
+    const c = ensure(); if (!c || !noiseBuf) return;
+    const s = c.createBufferSource(); s.buffer = noiseBuf;
+    const f = c.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 7200;
+    const g = c.createGain(); g.gain.setValueAtTime(accent ? 0.095 : 0.05, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.03);
+    s.connect(f); f.connect(g); g.connect(musicBus);
+    s.start(t); s.stop(t + 0.035);
+  }
+
+  function tickMusic() {
+    if (!musicPlaying) return;
+    const c = ensure(); if (!c) return;
+    const ratio = appState.cards.length > 0 ? appState.unlocked.size / appState.cards.length : 0;
+    // "Hurry Up" sutil cuando faltan pocas fichas
+    const bpm = 138 + (ratio >= 0.7 ? 12 : ratio >= 0.4 ? 4 : 0);
+    const stepDur = 60 / bpm / 2;
+    const i = step % MELODY.length;
+    const t = c.currentTime + 0.015;
+
+    const m = MELODY[i];
+    if (m > 0) {
+      tone(m, stepDur * 0.72, 'square', 0.1, 0.015, null, musicBus, 2400);
+      tone(m * 2, stepDur * 0.28, 'triangle', 0.045, 0.015, null, musicBus, 3600);
+    }
+    const b = BASS[i];
+    if (b > 0) tone(b, stepDur * 0.85, 'triangle', 0.34, 0.015, null, musicBus, 820);
+    const sp = SPARKLE[i];
+    if (sp > 0) tone(sp, stepDur * 0.42, 'sine', 0.07, 0.015, null, musicBus);
+
+    if (i % 4 === 0) playKick(t);
+    if (i % 4 === 2) playSnare(t);
+    playHat(t, i % 2 === 0);
+
+    step++;
+    musicTimer = setTimeout(tickMusic, stepDur * 1000);
+  }
+
+  function startMusic() {
+    ensure();
+    if (musicPlaying) return;
+    musicPlaying = true;
+    tickMusic();
+  }
+  function stopMusic() {
+    musicPlaying = false;
+    if (musicTimer) { clearTimeout(musicTimer); musicTimer = null; }
+  }
+  function resetMusic() {
+    stopMusic(); step = 0; startMusic();
+  }
+
+  return {
+    ensure, setVolume, setSfxEnabled, setMusicEnabled, startMusic, stopMusic, resetMusic,
+    jump() {
+      if (!appState.soundOn) return;
+      tone(290, 0.14, 'triangle', 0.13, 0, 620);
+      tone(440, 0.08, 'sine', 0.06, 0.04, 720);
+    },
+    land() {
+      if (!appState.soundOn) return;
+      tone(150, 0.07, 'triangle', 0.09, 0, 75);
+    },
+    blowBubble() {
+      if (!appState.soundOn) return;
+      noise(0.08, 0.08, 1200, 1.5, 0, 'bandpass');
+      tone(420, 0.1, 'sine', 0.1, 0, 880);
+    },
+    stun() {
+      if (!appState.soundOn) return;
+      tone(520, 0.09, 'sine', 0.11, 0, 960);
+      tone(740, 0.12, 'triangle', 0.09, 0.07, 1180);
+    },
+    pop(combo = 1) {
+      if (!appState.soundOn) return;
+      const mult = Math.min(1.5, 1 + (combo - 1) * 0.08);
+      noise(0.05, 0.09, 2600, 1.2, 0, 'highpass');
+      tone(460 * mult, 0.08, 'sine', 0.15, 0, 1120 * mult);
+      tone(880 * mult, 0.13, 'triangle', 0.1, 0.04, 1320 * mult);
+    },
+    unlock() {
+      if (!appState.soundOn) return;
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.12, 'triangle', 0.1, i * 0.055));
+    },
+    hit() {
+      if (!appState.soundOn) return;
+      tone(220, 0.16, 'sawtooth', 0.14, 0, 75, sfxBus, 900);
+      noise(0.18, 0.16, 480, 0.8, 0, 'lowpass');
+    },
+    win() {
+      if (!appState.soundOn) return;
+      stopMusic();
+      const seq = [[523.25,.11],[659.25,.11],[783.99,.11],[1046.5,.24],[783.99,.1],[1046.5,.42]];
+      let d = 0;
+      seq.forEach(([f, dur]) => { tone(f, dur, 'square', 0.12, d, null, sfxBus, 2600); d += dur + 0.03; });
+    },
+    gameover() {
+      if (!appState.soundOn) return;
+      stopMusic();
+      [[392,.16],[349,.16],[329,.18],[261,.4]].forEach(([f, dur], i) => tone(f, dur, 'sawtooth', 0.11, i * 0.16, f * 0.86, sfxBus, 1000));
+    }
+  };
+})();
+
+/* =========================================================
+   MOTOR GRÁFICO ESTILO BUBBLE BOBBLE (1986) + FÍSICA PULIDA
+   ========================================================= */
+const canvas = document.getElementById('game-canvas'), ctx = canvas.getContext('2d');
+const engine = {
+  running: false, over: false, won: false,
+  score: 0, lives: 3, combo: 0, bestCombo: 0,
+  t: 0, last: 0, w: 800, h: 500, dpr: 1,
+  keys: {}, particles: [], rings: [], popups: [], ambient: [],
+  shake: 0, flash: 0, g: {}
+};
+
+function spawnParticles(x, y, color, count = 14, speedScale = 1) {
+  engine.rings.push({ x, y, r: 10, max: 52, life: 0.36, maxLife: 0.36, color });
+  for (let i = 0; i < count; i++) {
+    const a = (Math.PI * 2 * i) / count + Math.random() * 0.45;
+    const sp = (60 + Math.random() * 175) * speedScale;
+    engine.particles.push({
+      x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+      life: 0.4 + Math.random() * 0.3, max: 0.72, color, r: 2 + Math.random() * 3.4
+    });
+  }
+}
+
+function spawnDust(x, y, count = 4) {
+  for (let i = 0; i < count; i++) {
+    engine.particles.push({
+      x: x + (Math.random() - 0.5) * 18,
+      y: y + 20,
+      vx: (Math.random() - 0.5) * 65,
+      vy: -20 - Math.random() * 35,
+      life: 0.25 + Math.random() * 0.12, max: 0.38,
+      color: 'rgba(226,232,240,.65)', r: 2.5 + Math.random() * 2.5
+    });
+  }
+}
+
+function spawnPopup(x, y, text, color = '#ffd43b', size = 15) {
+  engine.popups.push({ x, y, text, color, size, life: 1.4, max: 1.4 });
+}
+
+function showOverlay(t, p, b) {
+  document.getElementById('ovT').textContent = t;
+  document.getElementById('ovP').textContent = p;
+  document.getElementById('ovB').textContent = b;
+  document.getElementById('ov').classList.remove('hidden');
+}
+
+function updateHUD() {
+  document.getElementById('sc').textContent = engine.score;
+  document.getElementById('lv').textContent = engine.lives;
+  document.getElementById('un').textContent = appState.unlocked.size + '/' + appState.cards.length;
+  document.getElementById('pf').style.width = (appState.unlocked.size / Math.max(1, appState.cards.length) * 100) + '%';
+  const cp = document.getElementById('comboPill');
+  if (cp) {
+    cp.textContent = '🔥 x' + engine.combo;
+    cp.classList.toggle('show', engine.combo >= 2);
+  }
+}
+
+function renderJournal() {
+  const l = document.getElementById('lst');
+  l.innerHTML = appState.cards.map((c, i) => {
+    const u = appState.unlocked.has(i);
+    return '<div class="row ' + (u ? 'on' : 'off') + '" data-i="' + i + '"><strong>' +
+      (u ? '✅ ' + c.title : '🔒 Ficha #' + (i + 1)) +
+      '</strong><div style="margin-top:3px;font-size:.78rem">' +
+      (u ? c.fact : 'Por descubrir') + '</div></div>';
+  }).join('');
+  l.querySelectorAll('.row.on').forEach(e => e.addEventListener('click', () => {
+    appState.spotlightIdx = +e.dataset.i;
+    renderJournal();
+  }));
+  if (appState.spotlightIdx >= 0 && appState.cards[appState.spotlightIdx]) {
+    const c = appState.cards[appState.spotlightIdx];
+    document.getElementById('spT').textContent = c.title;
+    document.getElementById('spD').textContent = c.category + ' — ' + c.fact;
+  }
+}
+
+function unlockNextCard(x, y, forcedIdx = -1) {
+  const n = appState.cards.length;
+  let idx = forcedIdx >= 0 && forcedIdx < n ? forcedIdx : -1;
+  if (idx < 0 || appState.unlocked.has(idx)) {
+    for (let i = 0; i < n; i++) { if (!appState.unlocked.has(i)) { idx = i; break; } }
+  }
+  if (idx >= 0) {
+    appState.unlocked.add(idx);
+    appState.spotlightIdx = idx;
+    const card = appState.cards[idx];
+    spawnPopup(x, y - 22, '★ ' + card.title, '#38e59b', 13);
+    AudioFX.unlock();
+    renderJournal();
+    updateHUD();
+    if (appState.unlocked.size >= n && !engine.won) {
+      engine.won = true;
+      engine.score += 500;
+      engine.running = false;
+      AudioFX.win();
+      updateHUD();
+      spawnParticles(engine.w * 0.35, engine.h * 0.35, '#ffd43b', 20, 1.2);
+      spawnParticles(engine.w * 0.65, engine.h * 0.35, '#38e59b', 20, 1.2);
+      showOverlay('🏆 ¡Tema Completado!', `Has descubierto las ${n} fichas sobre "${appState.topic}". Puntuación final: ${engine.score}. Mejor racha: x${Math.max(1, engine.bestCombo)}.`, '↻ Jugar de nuevo');
+    }
+  }
+}
+
+function damagePlayer(x, y) {
+  engine.lives--;
+  engine.combo = 0;
+  engine.shake = 0.32;
+  engine.flash = 0.22;
+  spawnParticles(x, y, '#ff3b8d', 18, 1.1);
+  spawnPopup(x, y - 34, '¡OUCH!', '#ff3b8d', 17);
+  AudioFX.hit();
+  updateHUD();
+  if (engine.lives <= 0) {
+    engine.over = true;
+    engine.running = false;
+    AudioFX.gameover();
+    showOverlay('💥 Fin de la Partida', `Descubriste ${appState.unlocked.size}/${appState.cards.length} fichas de "${appState.topic}". Puntuación: ${engine.score}.`, '↻ Reintentar');
+  }
+}
+
+/* ---------- Escenario Arcade de Piedra y Antorchas (Bubble Bobble) ---------- */
+function drawCaveBg(c, w, h, t) {
+  // Gradiente nocturno mágico de mazmorra arcade
+  const bg = c.createLinearGradient(0, 0, 0, h);
+  bg.addColorStop(0, '#120b38');
+  bg.addColorStop(0.55, '#1b1452');
+  bg.addColorStop(1, '#26185e');
+  c.fillStyle = bg;
+  c.fillRect(0, 0, w, h);
+
+  // Patrón sutil de ladrillos de piedra en el fondo
+  const bw = 54, bh = 28;
+  c.strokeStyle = 'rgba(255,255,255,.04)';
+  c.lineWidth = 1;
+  for (let row = 0; row * bh < h; row++) {
+    const y = row * bh;
+    const off = (row % 2) * (bw / 2);
+    for (let x = -off; x < w; x += bw) {
+      c.strokeRect(x, y, bw, bh);
+    }
+  }
+
+  // Ventanales arqueados con cielo estrellado
+  const arches = [w * 0.22, w * 0.5, w * 0.78];
+  arches.forEach((ax, i) => {
+    const ay = h * 0.14, aw = 56, ah = 84;
+    c.save();
+    c.beginPath();
+    c.moveTo(ax - aw / 2, ay + ah);
+    c.lineTo(ax - aw / 2, ay + aw / 2);
+    c.arc(ax, ay + aw / 2, aw / 2, Math.PI, 0);
+    c.lineTo(ax + aw / 2, ay + ah);
+    c.closePath();
+    c.fillStyle = '#090624';
+    c.fill();
+    c.strokeStyle = 'rgba(130,150,255,.2)';
+    c.lineWidth = 4;
+    c.stroke();
+    c.clip();
+    // Estrellas titilantes dentro de la ventana
+    for (let s = 0; s < 5; s++) {
+      const sx = ax - 20 + ((s * 17 + i * 7) % 40);
+      const sy = ay + 10 + ((s * 23) % 58);
+      c.fillStyle = `rgba(255,248,200,${0.35 + 0.55 * Math.sin(t * 2.5 + s + i)})`;
+      c.beginPath(); c.arc(sx, sy, 1.5, 0, Math.PI * 2); c.fill();
+    }
+    c.restore();
+  });
+
+  // Antorchas parpadeantes en las paredes
+  const torches = [
+    { x: 26, y: h * 0.34 }, { x: w - 26, y: h * 0.34 },
+    { x: 26, y: h * 0.66 }, { x: w - 26, y: h * 0.66 }
+  ];
+  torches.forEach((tr, i) => {
+    const flick = Math.sin(t * 14 + i * 2) * 3;
+    // Aura cálida
+    const rg = c.createRadialGradient(tr.x, tr.y - 8, 2, tr.x, tr.y - 8, 52 + flick);
+    rg.addColorStop(0, 'rgba(255,190,60,.28)');
+    rg.addColorStop(1, 'rgba(255,140,20,0)');
+    c.fillStyle = rg;
+    c.beginPath(); c.arc(tr.x, tr.y - 8, 52 + flick, 0, Math.PI * 2); c.fill();
+    // Soporte
+    c.fillStyle = '#4a3525';
+    c.fillRect(tr.x - 3, tr.y, 6, 14);
+    // Llama
+    c.fillStyle = '#ff7b00';
+    c.beginPath(); c.arc(tr.x, tr.y - 6, 6 + flick * 0.15, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#ffd43b';
+    c.beginPath(); c.arc(tr.x, tr.y - 7, 3.5, 0, Math.PI * 2); c.fill();
+  });
+
+  // Burbujas ambientales flotando despacio en el fondo
+  for (const a of engine.ambient) {
+    c.strokeStyle = `rgba(120,235,255,${a.alpha})`;
+    c.lineWidth = 1.2;
+    c.beginPath();
+    c.arc(a.x + Math.sin(t * 1.4 + a.phase) * 8, a.y, a.r, 0, Math.PI * 2);
+    c.stroke();
+  }
+
+  // Columnas laterales estilo gabinete arcade
+  c.fillStyle = '#2d236b';
+  c.fillRect(0, 0, 12, h);
+  c.fillRect(w - 12, 0, 12, h);
+  c.fillStyle = 'rgba(255,255,255,.12)';
+  c.fillRect(10, 0, 2, h);
+  c.fillRect(w - 12, 0, 2, h);
+}
+
+/* ---------- Plataformas de ladrillo con musgo luminoso ---------- */
+function drawPlatform(c, p, t) {
+  const isFloor = p.h >= 24;
+  // Sombra proyectada
+  c.fillStyle = 'rgba(0,0,0,.3)';
+  c.fillRect(p.x + 3, p.y + 4, p.w, p.h);
+
+  // Cuerpo de ladrillo arcade
+  const tileW = 24;
+  for (let x = p.x; x < p.x + p.w; x += tileW) {
+    const tw = Math.min(tileW, p.x + p.w - x);
+    c.fillStyle = isFloor ? '#3a2c7c' : '#2f5e8c';
+    c.fillRect(x, p.y, tw, p.h);
+    // Bisel claro superior y sombra inferior
+    c.fillStyle = isFloor ? 'rgba(255,255,255,.14)' : 'rgba(130,240,255,.22)';
+    c.fillRect(x + 1, p.y + 1, Math.max(0, tw - 2), 3);
+    c.fillStyle = 'rgba(0,0,0,.28)';
+    c.fillRect(x, p.y + p.h - 3, tw, 3);
+    c.strokeStyle = 'rgba(10,8,30,.55)';
+    c.lineWidth = 1.2;
+    c.strokeRect(x, p.y, tw, p.h);
+  }
+
+  // Capa superior brillante (césped/musgo neón sutil)
+  c.fillStyle = isFloor ? '#38e59b' : '#38d6e8';
+  c.fillRect(p.x, p.y, p.w, 3);
+  c.fillStyle = 'rgba(255,255,255,.65)';
+  const shimmer = (t * 60) % 80;
+  for (let x = p.x + shimmer; x < p.x + p.w - 10; x += 80) {
+    c.fillRect(x, p.y, 12, 2);
+  }
+}
+
+/* ---------- Burbujas conceptuales iridiscentes ---------- */
+function drawBubble(c, b, t) {
+  const x = b.x;
+  const y = b.y + Math.sin(t * 3.8 + b.idx * 0.9) * 5.5;
+  const r = 22 + Math.sin(t * 5.5 + b.idx) * 1.4;
+
+  // Aura exterior
+  const aura = c.createRadialGradient(x, y, r * 0.5, x, y, r + 10);
+  aura.addColorStop(0, 'rgba(255,212,59,.35)');
+  aura.addColorStop(1, 'rgba(56,214,232,0)');
+  c.fillStyle = aura;
+  c.beginPath(); c.arc(x, y, r + 10, 0, Math.PI * 2); c.fill();
+
+  // Cuerpo de burbuja translúcida brillante
+  const rg = c.createRadialGradient(x - 7, y - 7, 3, x, y, r);
+  rg.addColorStop(0, 'rgba(255,255,255,.92)');
+  rg.addColorStop(0.45, 'rgba(255,212,59,.88)');
+  rg.addColorStop(0.82, 'rgba(255,140,40,.72)');
+  rg.addColorStop(1, 'rgba(56,214,232,.85)');
+  c.fillStyle = rg;
+  c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+
+  // Borde iridiscente
+  c.strokeStyle = '#fff9db';
+  c.lineWidth = 2;
+  c.stroke();
+
+  // Estrellita/número interior
+  c.fillStyle = '#4a1d06';
+  c.font = '800 12px system-ui,sans-serif';
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.fillText('★' + (b.idx + 1), x, y + 1);
+
+  // Reflejo especular de burbuja
+  c.fillStyle = 'rgba(255,255,255,.88)';
+  c.beginPath(); c.ellipse(x - 8, y - 9, 6, 3.2, -0.55, 0, Math.PI * 2); c.fill();
+  c.beginPath(); c.arc(x - 13, y - 2, 2, 0, Math.PI * 2); c.fill();
+}
+
+/* ---------- Burbujas disparadas por el héroe ---------- */
+function drawShotBubble(c, s) {
+  const rg = c.createRadialGradient(s.x - 3, s.y - 3, 2, s.x, s.y, s.r);
+  rg.addColorStop(0, 'rgba(255,255,255,.95)');
+  rg.addColorStop(0.55, 'rgba(56,229,155,.55)');
+  rg.addColorStop(1, 'rgba(56,214,232,.9)');
+  c.fillStyle = rg;
+  c.beginPath(); c.arc(s.x, s.y, s.r, 0, Math.PI * 2); c.fill();
+  c.strokeStyle = '#e0faff'; c.lineWidth = 1.6; c.stroke();
+  c.fillStyle = 'rgba(255,255,255,.85)';
+  c.beginPath(); c.arc(s.x - s.r * 0.35, s.y - s.r * 0.35, s.r * 0.25, 0, Math.PI * 2); c.fill();
+}
+
+/* ---------- Enemigos: Drones / Bichos arcade con estado aturdido ---------- */
+function drawDroneBot(c, d, t) {
+  const dir = d.vx < 0 ? -1 : 1;
+  const hy = d.y + Math.sin(t * 5.2 + d.phase) * 3.5;
+  c.save();
+  c.translate(d.x, hy);
+
+  // Si está atrapado en una burbuja
+  if (d.stun > 0) {
+    c.scale(dir * 0.85, 0.85);
+    drawBotBody(c, t, true);
+    c.restore();
+    // Burbuja rosa envolvente
+    c.save();
+    c.translate(d.x, hy);
+    const br = 27 + Math.sin(t * 14) * 1.8;
+    const rg = c.createRadialGradient(-8, -8, 4, 0, 0, br);
+    rg.addColorStop(0, 'rgba(255,255,255,.72)');
+    rg.addColorStop(0.65, 'rgba(255,59,141,.35)');
+    rg.addColorStop(1, 'rgba(255,150,210,.82)');
+    c.fillStyle = rg;
+    c.beginPath(); c.arc(0, 0, br, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = '#ffd6e7'; c.lineWidth = 2; c.stroke();
+    c.restore();
+    return;
+  }
+
+  c.scale(dir, 1);
+  drawBotBody(c, t, false);
+  c.restore();
+}
+
+function drawBotBody(c, t, stunned) {
+  // Hélices / llave de cuerda arcade
+  for (const rx of [-20, 20]) {
+    c.strokeStyle = '#ff3b8d'; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(rx, -18); c.lineTo(rx, -10); c.stroke();
+    c.fillStyle = 'rgba(255,59,141,.42)';
+    c.beginPath(); c.ellipse(rx, -18, 14, 2.5 + Math.abs(Math.sin(t * 36)) * 3, 0, 0, Math.PI * 2); c.fill();
+  }
+  // Cuerpo redondeado
+  c.fillStyle = '#240f3d';
+  c.strokeStyle = '#ff3b8d'; c.lineWidth = 2.2;
+  c.beginPath(); c.roundRect(-17, -12, 34, 22, 9); c.fill(); c.stroke();
+  // Ojo luminoso
+  c.shadowColor = stunned ? '#38e59b' : '#ff3b8d';
+  c.shadowBlur = 10;
+  c.fillStyle = stunned ? '#38e59b' : '#ff3b8d';
+  c.beginPath(); c.arc(5, -1, 5.5, 0, Math.PI * 2); c.fill();
+  c.shadowBlur = 0;
+  c.fillStyle = '#fff';
+  c.beginPath(); c.arc(6.5, -2.5, 1.8, 0, Math.PI * 2); c.fill();
+  // Propulsor inferior
+  c.fillStyle = '#ffb020';
+  c.beginPath(); c.moveTo(-6, 10); c.lineTo(0, 17 + Math.sin(t * 28) * 2.5); c.lineTo(6, 10); c.closePath(); c.fill();
+}
+
+/* ---------- Héroe: Dragoncito Arcade de Burbujas (estilo Bub!) ---------- */
+function drawHeroDragon(c, g, t) {
+  if (g.invuln > 0 && Math.floor(t * 14) % 2 === 0) return;
+  const x = g.px, y = g.py;
+  const dir = g.facing || 1;
+  const moving = Math.abs(g.vx) > 5;
+  const air = !g.onGround;
+  const run = moving && !air ? Math.sin(t * 18) : 0;
+
+  // Squash & stretch
+  const sx = g.squashX || 1;
+  const sy = g.squashY || 1;
+
+  c.save();
+  c.translate(x, y + 22);
+  c.scale(dir * sx, sy);
+  c.translate(0, -22);
+
+  // Sombra sutil en el suelo si está cerca
+  if (!air) {
+    c.fillStyle = 'rgba(0,0,0,.32)';
+    c.beginPath(); c.ellipse(0, 22, 16, 4.5, 0, 0, Math.PI * 2); c.fill();
+  }
+
+  // Colita simpática
+  c.fillStyle = '#12b886';
+  c.beginPath();
+  c.moveTo(-12, 4);
+  c.quadraticCurveTo(-24, 2 + Math.sin(t * 10) * 3, -22, 10);
+  c.quadraticCurveTo(-16, 14, -10, 12);
+  c.closePath(); c.fill();
+
+  // Espinas dorsales naranjas/amarillas
+  c.fillStyle = '#ffd43b';
+  for (let i = 0; i < 3; i++) {
+    c.beginPath();
+    c.moveTo(-12 + i * 2, -14 + i * 7);
+    c.lineTo(-19 + i * 2, -10 + i * 7);
+    c.lineTo(-11 + i * 2, -6 + i * 7);
+    c.closePath(); c.fill();
+  }
+
+  // Patitas animadas
+  c.fillStyle = '#0ca678';
+  c.beginPath(); c.roundRect(-10 + run * 4, 12, 9, 10, 4); c.fill();
+  c.beginPath(); c.roundRect(2 - run * 4, 12, 9, 10, 4); c.fill();
+
+  // Cuerpo regordete verde esmeralda
+  c.fillStyle = '#20c997';
+  c.beginPath(); c.roundRect(-14, -16, 28, 30, 12); c.fill();
+  c.strokeStyle = '#087f5b'; c.lineWidth = 1.6; c.stroke();
+
+  // Pancita blanca-crema
+  c.fillStyle = '#e6fcf5';
+  c.beginPath(); c.ellipse(5, 3, 8, 10, 0, 0, Math.PI * 2); c.fill();
+
+  // Bracito
+  c.fillStyle = '#12b886';
+  c.beginPath(); c.ellipse(10, 0, 5, 4, g.blowAnim > 0 ? -0.35 : 0.25, 0, Math.PI * 2); c.fill();
+
+  // Ojo expresivo grande con parpadeo
+  const blinking = Math.sin(t * 1.6) > 0.96;
+  if (blinking) {
+    c.strokeStyle = '#082c24'; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(2, -7); c.lineTo(10, -7); c.stroke();
+  } else {
+    c.fillStyle = '#ffffff';
+    c.beginPath(); c.ellipse(6, -7, 6, 7.5, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#0b1026';
+    c.beginPath(); c.arc(8, -7, 3.2, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#ffffff';
+    c.beginPath(); c.arc(9.2, -9, 1.3, 0, Math.PI * 2); c.fill();
+  }
+
+  // Hocico / boca al soplar burbuja
+  if (g.blowAnim > 0) {
+    c.fillStyle = '#ff6b6b';
+    c.beginPath(); c.arc(14, -1, 3.2, 0, Math.PI * 2); c.fill();
+  } else {
+    c.strokeStyle = '#085942'; c.lineWidth = 1.5;
+    c.beginPath(); c.arc(10, -1, 3, 0.2, Math.PI * 0.85); c.stroke();
+  }
+
+  c.restore();
+}
+
+/* ---------- Inicialización y actualización del juego ---------- */
+function generateBubblePositions(n, w, h) {
+  const slots = [
+    [0.18, 0.16], [0.82, 0.16], [0.50, 0.36],
+    [0.22, 0.58], [0.78, 0.58], [0.36, 0.16],
+    [0.64, 0.16], [0.38, 0.58], [0.62, 0.58],
+    [0.15, 0.38], [0.85, 0.38], [0.50, 0.16]
+  ];
+  const bubbles = [];
+  for (let i = 0; i < n; i++) {
+    const [fx, fy] = slots[i % slots.length];
+    bubbles.push({ x: w * fx, y: h * fy, alive: true, idx: i });
+  }
+  return bubbles;
+}
+
+const GAME = {
+  init(w, h) {
+    const n = Math.max(1, appState.cards.length);
+    const plats = [
+      { x: 0, y: h - 24, w, h: 24 },
+      { x: w * 0.08, y: h * 0.72, w: w * 0.29, h: 16 },
+      { x: w * 0.63, y: h * 0.72, w: w * 0.29, h: 16 },
+      { x: w * 0.31, y: h * 0.49, w: w * 0.38, h: 16 },
+      { x: w * 0.09, y: h * 0.26, w: w * 0.27, h: 16 },
+      { x: w * 0.64, y: h * 0.26, w: w * 0.27, h: 16 }
+    ];
+    engine.ambient = Array.from({ length: 14 }, (_, i) => ({
+      x: (w / 14) * i + 20,
+      y: Math.random() * h,
+      vy: 14 + Math.random() * 18,
+      r: 4 + Math.random() * 8,
+      alpha: 0.08 + Math.random() * 0.14,
+      phase: Math.random() * 6
+    }));
+    engine.g = {
+      px: w / 2, py: h - 48, vx: 0, vy: 0,
+      facing: 1, onGround: true,
+      squashX: 1, squashY: 1,
+      blowCd: 0, blowAnim: 0,
+      plats,
+      bubbles: generateBubblePositions(n, w, h),
+      shots: [],
+      drones: [{ x: w * 0.5, y: h * 0.41, vx: 112, phase: 0, stun: 0 }],
+      extraDroneSpawned: false,
+      invuln: 0
+    };
+  },
+  shootBubble() {
+    const g = engine.g;
+    if (!engine.running || g.blowCd > 0) return;
+    g.shots.push({
+      x: g.px + (g.facing || 1) * 18,
+      y: g.py - 2,
+      vx: (g.facing || 1) * 320,
+      vy: -24,
+      r: 11,
+      life: 0.85
+    });
+    g.blowCd = 0.28;
+    g.blowAnim = 0.18;
+    AudioFX.blowBubble();
+  },
+  update(dt, w, h) {
+    const g = engine.g;
+    g.invuln = Math.max(0, g.invuln - dt);
+    g.blowCd = Math.max(0, g.blowCd - dt);
+    g.blowAnim = Math.max(0, g.blowAnim - dt);
+    engine.flash = Math.max(0, engine.flash - dt);
+
+    // Recuperar squash & stretch suavemente
+    g.squashX += (1 - g.squashX) * Math.min(1, dt * 12);
+    g.squashY += (1 - g.squashY) * Math.min(1, dt * 12);
+
+    g.vx = 0;
+    if (engine.keys.ArrowLeft || engine.keys.KeyA) { g.vx = -265; g.facing = -1; }
+    if (engine.keys.ArrowRight || engine.keys.KeyD) { g.vx = 265; g.facing = 1; }
+
+    const jumpPressed = engine.keys.ArrowUp || engine.keys.KeyW;
+    if ((jumpPressed || engine.keys.Space) && g.onGround) {
+      g.vy = -510;
+      g.onGround = false;
+      g.squashX = 0.82; g.squashY = 1.24;
+      spawnDust(g.px, g.py, 5);
+      AudioFX.jump();
+    }
+    if (engine.keys.Space || engine.keys.KeyF || engine.keys.KeyZ) {
+      this.shootBubble();
+    }
+
+    g.vy += 960 * dt;
+    g.px = Math.max(28, Math.min(w - 28, g.px + g.vx * dt));
+    const oldY = g.py;
+    g.py += g.vy * dt;
+    g.onGround = false;
+
+    g.plats.forEach(p => {
+      if (g.vy >= 0 && g.px > p.x - 16 && g.px < p.x + p.w + 16 && oldY + 24 <= p.y + 10 && g.py + 24 >= p.y) {
+        if (g.vy > 190) {
+          g.squashX = 1.22; g.squashY = 0.8;
+          spawnDust(g.px, p.y - 22, 4);
+          AudioFX.land();
+        }
+        g.py = p.y - 24; g.vy = 0; g.onGround = true;
+      }
+    });
+    if (g.py > h - 48) {
+      if (g.vy > 190) { g.squashX = 1.22; g.squashY = 0.8; AudioFX.land(); }
+      g.py = h - 48; g.vy = 0; g.onGround = true;
+    }
+
+    // Actualizar burbujas disparadas por el héroe
+    for (let i = g.shots.length - 1; i >= 0; i--) {
+      const s = g.shots[i];
+      s.x += s.vx * dt;
+      s.vx *= Math.pow(0.28, dt);
+      s.y += s.vy * dt;
+      s.vy -= 40 * dt;
+      s.life -= dt;
+      let hit = false;
+
+      // ¿Pega a una burbuja de concepto?
+      for (const b of g.bubbles) {
+        if (b.alive && Math.hypot(s.x - b.x, s.y - b.y) < 34) {
+          this.collectBubble(b);
+          hit = true;
+          break;
+        }
+      }
+      // ¿Atrapa/aturde un dron?
+      if (!hit) {
+        for (const d of g.drones) {
+          if (d.stun <= 0 && Math.hypot(s.x - d.x, s.y - d.y) < 30) {
+            d.stun = 3.0;
+            hit = true;
+            engine.score += 75;
+            updateHUD();
+            spawnPopup(d.x, d.y - 26, '¡ATRAPADO! +75', '#38e59b', 12);
+            AudioFX.stun();
+            break;
+          }
+        }
+      }
+      if (hit || s.life <= 0 || s.x < 12 || s.x > w - 12 || s.y < 12) {
+        g.shots.splice(i, 1);
+      }
+    }
+
+    // Colisión directa con burbujas conceptuales
+    for (const b of g.bubbles) {
+      if (b.alive && Math.hypot(g.px - b.x, g.py - b.y) < 38) {
+        this.collectBubble(b);
+      }
+    }
+
+    // Segundo dron cuando se supera el 50% de progreso
+    if (!g.extraDroneSpawned && appState.unlocked.size >= Math.ceil(appState.cards.length * 0.5)) {
+      g.extraDroneSpawned = true;
+      g.drones.push({ x: w * 0.25, y: h * 0.65, vx: 128, phase: 2.1, stun: 0 });
+      spawnPopup(w * 0.5, h * 0.62, '¡NUEVO DRON!', '#ff3b8d', 14);
+    }
+
+    // Drones enemigos
+    for (const d of g.drones) {
+      if (d.stun > 0) {
+        d.stun = Math.max(0, d.stun - dt);
+        continue;
+      }
+      d.x += d.vx * dt;
+      if (d.x < 42 || d.x > w - 42) d.vx = -d.vx;
+      if (g.invuln <= 0 && Math.hypot(g.px - d.x, g.py - d.y) < 32) {
+        g.invuln = 1.45;
+        damagePlayer(g.px, g.py);
+      }
+    }
+
+    // Burbujas ambientales
+    for (const a of engine.ambient) {
+      a.y -= a.vy * dt;
+      if (a.y < -15) { a.y = h + 15; a.x = 20 + Math.random() * (w - 40); }
+    }
+  },
+  collectBubble(b) {
+    if (!b.alive) return;
+    b.alive = false;
+    engine.combo++;
+    if (engine.combo > engine.bestCombo) engine.bestCombo = engine.combo;
+    const pts = 180 + (engine.combo > 1 ? (engine.combo - 1) * 40 : 0);
+    engine.score += pts;
+    AudioFX.pop(engine.combo);
+    spawnParticles(b.x, b.y, '#ffd43b', 14, 1.0);
+    spawnParticles(b.x, b.y, '#38e59b', 8, 0.8);
+    spawnPopup(b.x, b.y - 6, '+' + pts + (engine.combo > 1 ? ' (x' + engine.combo + ')' : ''), '#ffd43b', 15);
+    unlockNextCard(b.x, b.y, b.idx);
+  },
+  draw(c, w, h, t) {
+    const g = engine.g;
+    g.plats.forEach(p => drawPlatform(c, p, t));
+    g.bubbles.forEach(b => { if (b.alive) drawBubble(c, b, t); });
+    g.shots.forEach(s => drawShotBubble(c, s));
+    g.drones.forEach(d => drawDroneBot(c, d, t));
+    drawHeroDragon(c, g, t);
+
+    if (engine.flash > 0) {
+      c.fillStyle = `rgba(255,59,141,${engine.flash * 0.8})`;
+      c.fillRect(0, 0, w, h);
+    }
+  }
+};
+
+function resize() {
+  const r = document.getElementById('wrap').getBoundingClientRect();
+  engine.dpr = Math.min(window.devicePixelRatio || 1, 2);
+  engine.w = Math.max(300, r.width);
+  engine.h = Math.max(200, r.height);
+  canvas.width = Math.round(engine.w * engine.dpr);
+  canvas.height = Math.round(engine.h * engine.dpr);
+  ctx.setTransform(engine.dpr, 0, 0, engine.dpr, 0, 0);
+}
+
+function start() {
+  resize();
+  AudioFX.ensure();
+  appState.unlocked.clear();
+  appState.spotlightIdx = -1;
+  engine.score = 0; engine.lives = 3;
+  engine.combo = 0; engine.bestCombo = 0;
+  engine.over = false; engine.won = false; engine.running = true;
+  engine.particles = []; engine.rings = []; engine.popups = []; engine.flash = 0;
+  GAME.init(engine.w, engine.h);
+  renderJournal();
+  updateHUD();
+  document.getElementById('ov').classList.add('hidden');
+  AudioFX.resetMusic();
+}
+
+function loop(ts) {
+  const dt = Math.min(0.05, (ts - (engine.last || ts)) / 1000);
+  engine.last = ts; engine.t += dt;
+
+  ctx.save();
+  if (engine.shake > 0) {
+    engine.shake = Math.max(0, engine.shake - dt);
+    const mag = engine.shake * 20;
+    ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+  }
+  drawCaveBg(ctx, engine.w, engine.h, engine.t);
+  if (engine.running) GAME.update(dt, engine.w, engine.h);
+  GAME.draw(ctx, engine.w, engine.h, engine.t);
+  ctx.restore();
+
+  engine.rings = engine.rings.filter(rg => {
+    rg.life -= dt; rg.r += 145 * dt;
+    ctx.globalAlpha = Math.max(0, rg.life / rg.maxLife);
+    ctx.strokeStyle = rg.color; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2); ctx.stroke();
+    return rg.life > 0;
+  });
+  engine.particles = engine.particles.filter(p => {
+    p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+    ctx.globalAlpha = Math.max(0, p.life / p.max);
+    ctx.fillStyle = p.color;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    return p.life > 0;
+  });
+  engine.popups = engine.popups.filter(p => {
+    p.y -= 38 * dt; p.life -= dt;
+    ctx.globalAlpha = Math.max(0, p.life / p.max);
+    ctx.font = `800 ${p.size || 14}px system-ui,sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.strokeStyle = 'rgba(10,8,30,.9)'; ctx.lineWidth = 3.5;
+    ctx.strokeText(p.text, p.x, p.y);
+    ctx.fillStyle = p.color;
+    ctx.fillText(p.text, p.x, p.y);
+    return p.life > 0;
+  });
+  ctx.globalAlpha = 1;
+  requestAnimationFrame(loop);
+}
+
+window.addEventListener('keydown', e => {
+  engine.keys[e.code] = true;
+  if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
+  if (e.code === 'Enter' && !engine.running && !document.getElementById('ov').classList.contains('hidden')) start();
+});
+window.addEventListener('keyup', e => { engine.keys[e.code] = false; });
+
+document.querySelectorAll('.tbtn[data-k]').forEach(b => {
+  const k = b.dataset.k;
+  b.addEventListener('pointerdown', e => { e.preventDefault(); AudioFX.ensure(); engine.keys[k] = true; });
+  b.addEventListener('pointerup', () => { engine.keys[k] = false; });
+  b.addEventListener('pointerleave', () => { engine.keys[k] = false; });
+});
+
+document.getElementById('playBtn').onclick = start;
+document.getElementById('ovB').onclick = start;
+document.getElementById('rstBtn').onclick = start;
+
+const musicBtn = document.getElementById('musicBtn');
+const muteBtn = document.getElementById('muteBtn');
+const volRange = document.getElementById('volRange');
+
+function syncAudioUI() {
+  musicBtn.textContent = appState.musicOn ? '🎵 Música' : '🔇 Música';
+  musicBtn.classList.toggle('active', appState.musicOn);
+  musicBtn.classList.toggle('muted', !appState.musicOn);
+  muteBtn.textContent = appState.soundOn ? '🔊 SFX' : '🔇 SFX';
+  muteBtn.classList.toggle('active', appState.soundOn);
+  muteBtn.classList.toggle('muted', !appState.soundOn);
+}
+musicBtn.onclick = () => {
+  AudioFX.ensure();
+  AudioFX.setMusicEnabled(!appState.musicOn);
+  syncAudioUI();
+};
+muteBtn.onclick = () => {
+  AudioFX.ensure();
+  AudioFX.setSfxEnabled(!appState.soundOn);
+  syncAudioUI();
+};
+volRange.addEventListener('input', () => {
+  AudioFX.ensure();
+  AudioFX.setVolume(Number(volRange.value) / 100);
+});
+
+window.addEventListener('resize', resize);
+window.addEventListener('load', () => {
+  resize();
+  GAME.init(engine.w, engine.h);
+  renderJournal();
+  updateHUD();
+  syncAudioUI();
+  requestAnimationFrame(loop);
+});
+</script>
+<footer style='max-width:760px;margin:18px auto 8px;padding:0 12px;font:13px/1.5 system-ui,sans-serif;color:#cfc6ff;text-align:center;opacity:.85'>Diseñado por Juan Guillermo Rivera Berrío con tecnología Claude 5.5 Haiku y asistencia de OpenCode</footer></body>
+</html>

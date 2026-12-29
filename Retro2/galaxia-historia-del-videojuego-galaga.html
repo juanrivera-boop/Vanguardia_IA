@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Galaxia en Vuelo · Historia del videojuego Galaga</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: radial-gradient(ellipse at center, #080824 0%, #000 100%);
+    color:#fff; font-family: 'Courier New', ui-monospace, monospace;
+    display:flex; flex-direction:column; justify-content:safe center; align-items:center;
+    min-height:100vh; overflow:auto; padding:6px;
+  }
+  body > * { flex-shrink:0; }
+  #gameWrap {
+    position:relative;
+    width:100%; max-width:800px;
+    box-shadow: 0 0 42px rgba(0,180,255,0.28), 0 0 0 3px #1e3b8a, 0 0 0 5px #000;
+    border: 2px solid #35d6ff;
+    border-radius: 6px;
+    background:#000;
+    overflow:hidden;
+  }
+  canvas {
+    display:block; width:100%; height:auto; background:#000;
+    image-rendering: pixelated; image-rendering: crisp-edges;
+  }
+  #hud {
+    position:absolute; top:8px; left:10px; right:10px;
+    display:flex; justify-content:space-between; align-items:center; gap:6px;
+    font-size:13px; font-weight:700; letter-spacing:1px;
+    pointer-events:none; z-index:5;
+  }
+  .hud-box {
+    background:rgba(0,0,0,0.68); padding:4px 9px;
+    border:1px solid rgba(53,214,255,0.55); border-radius:4px;
+    text-shadow:0 0 6px rgba(0,255,255,0.55);
+    display:flex; align-items:center; gap:5px;
+  }
+  .hud-lbl { color:#ff3344; font-size:11px; }
+  .hud-val { color:#fff; }
+  .hud-hi { color:#ffdd33; }
+  .hud-conc { color:#48ff9c; }
+  #audioBtns {
+    display:flex; gap:5px; pointer-events:auto;
+  }
+  .abtn {
+    background:rgba(0,20,45,0.85); color:#fff;
+    border:1px solid #35d6ff; border-radius:4px;
+    padding:3px 7px; font-size:13px; cursor:pointer;
+    transition:transform .08s, background .15s;
+  }
+  .abtn:hover { background:rgba(0,70,130,0.9); }
+  .abtn.off { opacity:0.5; border-color:#666; }
+  #touchPad {
+    position:absolute; bottom:62px; left:10px; right:10px;
+    display:flex; justify-content:space-between; align-items:center;
+    pointer-events:none; z-index:6;
+  }
+  .tgroup { display:flex; gap:8px; pointer-events:auto; }
+  .tbtn {
+    width:46px; height:40px; border-radius:6px;
+    background:rgba(0,40,90,0.42); border:2px solid rgba(53,214,255,0.55);
+    color:#d8f8ff; font-size:18px; font-weight:700;
+    cursor:pointer; user-select:none; touch-action:none;
+    display:flex; justify-content:center; align-items:center;
+  }
+  .tbtn.fire {
+    background:rgba(160,20,40,0.48); border-color:rgba(255,90,90,0.75); color:#ffe066; width:64px; font-size:13px; letter-spacing:1px;
+  }
+  .tbtn:active { transform:scale(0.94); background:rgba(53,214,255,0.45); }
+  @media (min-width: 760px) { #touchPad { opacity:0.55; } #touchPad:hover { opacity:0.95; } }
+  #conceptos {
+    position:absolute; bottom:6px; left:8px; right:8px;
+    background:rgba(0,6,20,0.88); border:1px solid rgba(53,214,255,0.65);
+    border-radius:4px; padding:5px; font-size:10px;
+    display:grid; grid-template-columns: repeat(5, 1fr); gap:4px;
+    z-index:5;
+  }
+  .concepto {
+    background:rgba(0,30,65,0.55); padding:3px 4px; border-radius:3px;
+    text-align:center; border:1px solid #0c4b75;
+    min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;
+    color:#8fc7e8; transition:all 0.35s;
+  }
+  .concepto small { display:none; }
+  .concepto.unlocked {
+    background:linear-gradient(135deg,#078f42,#055d2c);
+    border-color:#3dff99; color:#fff;
+    box-shadow:0 0 8px rgba(61,255,153,0.65);
+  }
+  #overlay {
+    position:absolute; inset:0; background:rgba(0,0,14,0.88);
+    display:flex; flex-direction:column; justify-content:center; align-items:center;
+    z-index:10; text-align:center; padding:18px; overflow-y:auto;
+  }
+  #overlay h1 {
+    font-size:34px; color:#35d6ff; letter-spacing:4px;
+    text-shadow:0 0 18px #00ccff, 3px 3px 0 #d9264a; margin-bottom:6px;
+  }
+  #overlay h2 { font-size:18px; color:#ffdd33; margin:6px 0; letter-spacing:1.5px; }
+  #overlay p { max-width:560px; margin:5px 0; line-height:1.4; color:#c8e8ff; font-size:13.5px; }
+  .arcade-legend {
+    display:flex; gap:18px; justify-content:center; align-items:center;
+    margin:10px 0 4px; font-size:12px; color:#fff;
+    background:rgba(10,16,44,0.75); padding:8px 14px; border:1px solid rgba(53,214,255,0.4); border-radius:6px;
+  }
+  #overlay button {
+    margin-top:14px; padding:11px 28px; font-size:16px; font-weight:700;
+    background:linear-gradient(180deg,#ff3b4d,#b51428); color:#fff;
+    border:2px solid #ffdd33; border-radius:6px; cursor:pointer;
+    font-family:inherit; letter-spacing:2px;
+    box-shadow:0 0 18px rgba(255,59,77,0.55);
+    transition:transform 0.12s;
+  }
+  #overlay button:hover { transform:scale(1.06); }
+  .hidden { display:none !important; }
+  #toast {
+    position:absolute; top:38%; left:50%; transform:translate(-50%,-50%);
+    background:rgba(0,22,14,0.96); border:2px solid #3dff99;
+    padding:12px 20px; border-radius:6px; font-size:15px; max-width:85%;
+    text-align:center; z-index:8; opacity:0; pointer-events:none;
+    transition:opacity 0.35s;
+    box-shadow:0 0 26px rgba(61,255,153,0.65);
+  }
+  #toast.show { opacity:1; }
+  #toast .year { color:#ffdd33; font-size:12.5px; display:block; margin-top:4px; }
+  #resumen {
+    max-width:600px; width:100%; margin:10px 0;
+    background:rgba(0,16,38,0.78); border:1px solid #35d6ff;
+    border-radius:6px; padding:10px; text-align:left;
+    max-height:240px; overflow-y:auto;
+  }
+  .res-item {
+    padding:5px 8px; margin:4px 0;
+    background:rgba(0,40,80,0.45); border-left:3px solid #3dff99;
+    border-radius:3px; font-size:11.5px;
+  }
+  .res-item .rn { color:#35d6ff; font-weight:bold; }
+  .res-item .ry { color:#ffdd33; font-size:11px; }
+  .res-item .rd { color:#d8f0ff; font-size:11px; display:block; margin-top:2px; }
+  .res-item.locked { border-left-color:#444; opacity:0.55; }
+  .res-item.locked .rn { color:#888; }
+</style>
+<style></style>
+</head>
+<body>
+<div id="gameWrap">
+  <canvas id="game" width="800" height="600"></canvas>
+  <div id="hud">
+    <div class="hud-box"><span class="hud-lbl">1UP</span><span class="hud-val" id="score">00</span></div>
+    <div class="hud-box"><span class="hud-lbl" style="color:#35d6ff">HI</span><span class="hud-hi" id="hiScore">00</span></div>
+    <div class="hud-box"><span class="hud-lbl" style="color:#48ff9c">CONC</span><span class="hud-conc"><b id="concCount">0</b>/12</span></div>
+    <div class="hud-box" style="gap:3px"><span class="hud-lbl" style="color:#ff5566">VIDAS</span><span class="hud-val" id="lives">3</span></div>
+    <div id="audioBtns">
+      <button type="button" class="abtn" id="btnMusic" title="Activar/Desactivar música arcade" aria-label="Música">🎵</button>
+      <button type="button" class="abtn" id="btnSfx" title="Activar/Desactivar efectos de sonido" aria-label="Efectos">🔊</button>
+    </div>
+  </div>
+  <div id="touchPad">
+    <div class="tgroup">
+      <button type="button" class="tbtn" data-k="ArrowLeft" aria-label="Izquierda">◀</button>
+      <button type="button" class="tbtn" data-k="ArrowRight" aria-label="Derecha">▶</button>
+    </div>
+    <div class="tgroup">
+      <button type="button" class="tbtn fire" data-k=" " aria-label="Disparar">FUEGO</button>
+    </div>
+  </div>
+  <div id="conceptos"></div>
+  <div id="toast"></div>
+  <div id="overlay">
+    <h1>GALAXIA EN VUELO</h1>
+    <h2>Historia del videojuego Galaga</h2>
+    <p>Rompe la formación clásica, esquiva los picados y el rayo tractor, y derriba naves para decodificar <b>12 conceptos clave</b> con tu doble láser.</p>
+    <div class="arcade-legend">
+      <span style="color:#35ff90">■ JEFE: 150 / 300</span>
+      <span style="color:#ff4d6d">■ GOEI: 80 / 160</span>
+      <span style="color:#ffdd33">■ ZAKO: 50 / 100</span>
+    </div>
+    <p style="font-size:12px; color:#8cf;">⌨️ Controles: ← → mover · ESPACIO disparar (o botones táctiles)</p>
+    <button id="startBtn">▶ INICIAR MISIÓN</button>
+  </div>
+</div>
+
+<script>
+const cv = document.getElementById('game');
+const ctx = cv.getContext('2d');
+const W = cv.width, H = cv.height;
+
+const TOPIC_NAME = "Historia del videojuego Galaga";
+const CONCEPTOS = [{"n":"Lanzamiento de Galaxian","y":"1979","d":"Predecesor directo de Galaga que introdujo gráficos RGB y patrones de ataque en formación."},{"n":"Llegamiento de Galaga","y":"1981","d":"Arcade clásico de Namco que revolucionó los shoot 'em ups con naves enemigas que capturaban al jugador."},{"n":"Mecánica de Captura","y":"1981","d":"Innovación jugable permitiendo rescatar la nave capturada para duplicar la potencia de fuego."},{"n":"Fase de bonificación","y":"1981","d":"Nivel especial sin riesgo donde se premia la puntería al destruir oleadas móviles de enemigos."},{"n":"Doble nave Dual Fighter","y":"1981","d":"Primer uso exitoso de potencia de fuego combinada controlada por un solo jugador."},{"n":"Conversión a NES","y":"1985","d":"Adaptación doméstica que popularizó el juego en las consolas de 8 bits de Nintendo."},{"n":"Secuela Gaplus","y":"1984","d":"Evolución de la saga que permitió capturar enemigos en lugar de ser capturado."},{"n":"Llegada de Galaga '88","y":"1987","d":"Actualización arcade con gráficos mejorados, saltos de mundos y fases finales complejas."},{"n":"Inclusión en Namco Museum","y":"1995","d":"Recopilatorio digital que preservó la experiencia arcade original para las consolas modernas."},{"n":"Versión para Xbox Live","y":"2006","d":"Lanzamiento en alta definición que añadió tablas de clasificación global y modo cooperativo."},{"n":"Legado en los shoot 'em ups","y":"Época moderna","d":"Sus mecánicas de oleadas coordinadas sentaron las bases para el diseño de jefes y enemigos."},{"n":"Impacto en la cultura pop","y":"Actualidad","d":"Su iconografía pixelada sigue siendo un símbolo universal de la era dorada de los videojuegos."}];
+
+let hiScore = 0;
+try { hiScore = parseInt(localStorage.getItem('galaxia_hi') || '0', 10) || 0; } catch(e) {}
+
+// --- Retro Arcade Web Audio Engine (Galaga-style SFX + Chiptune Music) ---
+const Audio = (() => {
+  let ac = null, master = null, musicBus = null, sfxBus = null, noiseBuf = null;
+  let musicOn = true, sfxOn = true, timer = null, step = 0, beamOsc = null, beamGain = null;
+
+  function init() {
+    if (!ac) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      ac = new AC();
+      master = ac.createGain(); master.gain.value = 0.8; master.connect(ac.destination);
+      musicBus = ac.createGain(); musicBus.gain.value = musicOn ? 0.2 : 0; musicBus.connect(master);
+      sfxBus = ac.createGain(); sfxBus.gain.value = sfxOn ? 0.68 : 0; sfxBus.connect(master);
+      noiseBuf = ac.createBuffer(1, Math.floor(ac.sampleRate * 0.5), ac.sampleRate);
+      const d = noiseBuf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    if (ac.state === 'suspended') ac.resume().catch(() => {});
+    return ac;
+  }
+
+  function tone(freq, dur, type = 'square', vol = 0.2, delay = 0, bus = sfxBus, slideTo = 0) {
+    if (!ac || !bus) return;
+    const t0 = ac.currentTime + delay;
+    const o = ac.createOscillator(), gn = ac.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(Math.max(40, freq), t0);
+    if (slideTo > 0) o.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), t0 + dur);
+    gn.gain.setValueAtTime(0.0001, t0);
+    gn.gain.linearRampToValueAtTime(vol, t0 + 0.008);
+    gn.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(gn); gn.connect(bus);
+    o.start(t0); o.stop(t0 + dur + 0.02);
+  }
+
+  function noise(dur, freq, q, vol = 0.25, delay = 0, bus = sfxBus, type = 'bandpass') {
+    if (!ac || !noiseBuf || !bus) return;
+    const t0 = ac.currentTime + delay;
+    const src = ac.createBufferSource(); src.buffer = noiseBuf;
+    const f = ac.createBiquadFilter(); f.type = type; f.frequency.setValueAtTime(freq, t0); f.Q.value = q;
+    const gn = ac.createGain();
+    gn.gain.setValueAtTime(0.0001, t0);
+    gn.gain.linearRampToValueAtTime(vol, t0 + 0.006);
+    gn.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    src.connect(f); f.connect(gn); gn.connect(bus);
+    src.start(t0); src.stop(t0 + dur + 0.02);
+  }
+
+  // Original upbeat 8-bit space-arcade loop (64 sixteenth-note steps)
+  const M = n => n ? 440 * Math.pow(2, (n - 69) / 12) : 0;
+  const LEAD = [
+    64,0,67,0, 71,0,67,0,  72,0,71,0, 67,0,64,0,
+    62,0,67,0, 69,0,74,0,  71,0,67,0, 64,0,0,0,
+    69,0,72,0, 76,0,72,0,  74,0,72,0, 71,0,69,0,
+    67,0,71,0, 74,0,76,0,  79,0,76,0, 71,0,0,0
+  ];
+  const BASS = [
+    40,40,0,40, 40,0,47,0, 48,48,0,48, 48,0,43,0,
+    43,43,0,43, 45,0,50,0, 47,47,0,47, 40,0,43,0,
+    45,45,0,45, 45,0,52,0, 50,50,0,50, 45,0,48,0,
+    43,43,0,43, 47,0,50,0, 52,0,47,0, 43,0,47,0
+  ];
+  const ARP = [
+    76,79,83,79, 76,79,83,79, 72,76,79,76, 72,76,79,76,
+    74,79,83,79, 74,79,81,79, 71,76,79,76, 64,67,71,67,
+    72,76,81,76, 72,76,81,76, 74,77,81,77, 74,77,81,77,
+    74,79,83,79, 74,79,83,79, 76,79,83,79, 71,74,79,74
+  ];
+
+  function tickMusic() {
+    if (!ac || !musicOn || ac.state !== 'running') return;
+    const playing = state === 'playing';
+    const scale = playing ? 1 : 0.45;
+    const l = LEAD[step], b = BASS[step], a = ARP[step];
+    if (l && playing) tone(M(l), 0.12, 'square', 0.18 * scale, 0, musicBus);
+    if (b) tone(M(b), 0.11, 'triangle', 0.34 * scale, 0, musicBus);
+    if (a && step % 2 === 0) tone(M(a), 0.08, 'sine', 0.09 * scale, 0, musicBus);
+    if (playing) {
+      if (step % 4 === 2) noise(0.05, 3600, 1.1, 0.14 * scale, 0, musicBus, 'highpass');
+      if (step % 8 === 0) tone(115, 0.09, 'sine', 0.25 * scale, 0, musicBus, 45);
+    }
+    step = (step + 1) % LEAD.length;
+    const bpm = playing ? Math.min(156, 136 + stage * 4) : 112;
+    clearTimeout(timer);
+    timer = setTimeout(tickMusic, 60000 / bpm / 2);
+  }
+
+  function startMusic() {
+    init();
+    if (timer) clearTimeout(timer);
+    if (musicOn) tickMusic();
+  }
+
+  function toggleMusic() {
+    init();
+    musicOn = !musicOn;
+    if (musicBus) musicBus.gain.setTargetAtTime(musicOn ? 0.2 : 0, ac.currentTime, 0.04);
+    if (musicOn) startMusic(); else { clearTimeout(timer); timer = null; }
+    return musicOn;
+  }
+
+  function toggleSfx() {
+    init();
+    sfxOn = !sfxOn;
+    if (sfxBus) sfxBus.gain.setTargetAtTime(sfxOn ? 0.68 : 0, ac.currentTime, 0.03);
+    if (sfxOn) tone(880, 0.07, 'square', 0.15, 0, sfxBus, 1320);
+    return sfxOn;
+  }
+
+  function laser() {
+    if (!ac || !sfxOn) return;
+    tone(1480, 0.09, 'square', 0.12, 0, sfxBus, 260);
+    tone(980, 0.07, 'triangle', 0.10, 0.01, sfxBus, 190);
+  }
+
+  function bossHit() {
+    if (!ac || !sfxOn) return;
+    tone(660, 0.06, 'square', 0.18, 0, sfxBus, 990);
+    tone(880, 0.08, 'triangle', 0.16, 0.05, sfxBus, 1320);
+  }
+
+  function boom(big = false) {
+    if (!ac || !sfxOn) return;
+    noise(big ? 0.36 : 0.19, big ? 480 : 760, 0.9, big ? 0.34 : 0.24, 0, sfxBus, 'lowpass');
+    tone(big ? 180 : 240, big ? 0.32 : 0.16, 'sawtooth', big ? 0.22 : 0.15, 0, sfxBus, 45);
+  }
+
+  function dive() {
+    if (!ac || !sfxOn) return;
+    tone(720, 0.22, 'sine', 0.07, 0, sfxBus, 320);
+  }
+
+  function tractor(active) {
+    if (!ac || !sfxOn) { stopTractor(); return; }
+    if (active && !beamOsc) {
+      beamOsc = ac.createOscillator();
+      beamGain = ac.createGain();
+      beamOsc.type = 'sawtooth';
+      beamOsc.frequency.value = 180;
+      const lfo = ac.createOscillator(), lfoG = ac.createGain();
+      lfo.frequency.value = 9; lfoG.gain.value = 60;
+      lfo.connect(lfoG); lfoG.connect(beamOsc.frequency);
+      beamGain.gain.value = 0.07;
+      beamOsc.connect(beamGain); beamGain.connect(sfxBus);
+      beamOsc.start(); lfo.start();
+      beamOsc._lfo = lfo;
+    } else if (!active && beamOsc) {
+      stopTractor();
+    }
+  }
+
+  function stopTractor() {
+    if (beamOsc) {
+      try { beamOsc.stop(); beamOsc._lfo && beamOsc._lfo.stop(); } catch(e) {}
+      beamOsc = null; beamGain = null;
+    }
+  }
+
+  function stageFanfare() {
+    if (!ac || !sfxOn) return;
+    [523.25, 659.25, 783.99, 659.25, 1046.5].forEach((f, i) => {
+      tone(f, i === 4 ? 0.35 : 0.11, 'square', 0.16, i * 0.095, sfxBus);
+    });
+  }
+
+  function unlockConcept() {
+    if (!ac || !sfxOn) return;
+    [784, 988, 1175, 1568].forEach((f, i) => {
+      tone(f, 0.18, 'triangle', 0.22, i * 0.055, sfxBus);
+    });
+  }
+
+  function dualRescue() {
+    if (!ac || !sfxOn) return;
+    [523, 659, 784, 1046, 1318, 1568].forEach((f, i) => {
+      tone(f, 0.16, 'square', 0.16, i * 0.06, sfxBus);
+    });
+  }
+
+  function playerHit() {
+    if (!ac || !sfxOn) return;
+    stopTractor();
+    noise(0.45, 380, 0.7, 0.38, 0, sfxBus, 'lowpass');
+    tone(220, 0.42, 'sawtooth', 0.22, 0, sfxBus, 52);
+  }
+
+  function win() {
+    if (!ac || !sfxOn) return;
+    stopTractor();
+    [523, 659, 784, 1046, 784, 1046, 1318].forEach((f, i) => {
+      tone(f, i === 6 ? 0.55 : 0.16, 'square', 0.16, i * 0.09, sfxBus);
+    });
+  }
+
+  function over() {
+    if (!ac || !sfxOn) return;
+    stopTractor();
+    [392, 349, 329, 261].forEach((f, i) => {
+      tone(f, i === 3 ? 0.5 : 0.2, 'sawtooth', 0.16, i * 0.15, sfxBus, i === 3 ? 210 : 0);
+    });
+  }
+
+  return {
+    init, startMusic, toggleMusic, toggleSfx,
+    laser, bossHit, boom, dive, tractor, stopTractor,
+    stageFanfare, unlockConcept, dualRescue, playerHit, win, over
+  };
+})();
+
+// --- Crisp 1981 Galaga Pixel-Art Sprite Helper ---
+function drawSprite(grid, palette, px, py, scale = 2.4) {
+  const h = grid.length, w = grid[0].length;
+  const ox = px - (w * scale) / 2, oy = py - (h * scale) / 2;
+  for (let r = 0; r < h; r++) {
+    const row = grid[r];
+    for (let c = 0; c < w; c++) {
+      const ch = row[c];
+      if (ch === '.' || !palette[ch]) continue;
+      ctx.fillStyle = palette[ch];
+      ctx.fillRect(Math.round(ox + c * scale), Math.round(oy + r * scale), Math.ceil(scale), Math.ceil(scale));
+    }
+  }
+}
+
+// Player Galaga Fighter (13x14 classic silhouette)
+const SHIP_SPRITE = [
+  '......W......',
+  '......W......',
+  '.....WWW.....',
+  '.....WRW.....',
+  '..R..WWW..R..',
+  '..R..WBW..R..',
+  '..W.WWWWW.W..',
+  'W.WWWWBWWWW.W',
+  'W.WWRWWWRWW.W',
+  'WWWWWWBWWWWWW',
+  'W.WW.WWW.WW.W',
+  'R..W..W..W..R',
+  'R..R..R..R..R',
+  '......R......'
+];
+const SHIP_PAL = { W: '#f4f8ff', R: '#ff2b3a', B: '#29b6ff' };
+const CAPTIVE_PAL = { W: '#ff7070', R: '#ffff66', B: '#ff3344' };
+
+// Zako (Bee) — 2 flap frames
+const BEE_A = [
+  '....Y..Y....',
+  '...YYYYYY...',
+  '..BYYRRYYB..',
+  '.BYYRRRRYYB.',
+  'BBYYYYYYYYBB',
+  'BB.YYBBYY.BB',
+  '.B..YYYY..B.',
+  '....YBBY....',
+  '...YY..YY...',
+  '....Y..Y....'
+];
+const BEE_B = [
+  '....Y..Y....',
+  '..BYYYYYYB..',
+  '.BBYYRRYYBB.',
+  '.BBYRRRRYYB.',
+  '..BYYYYYYB..',
+  '...YYBBYY...',
+  '..B.YYYY.B..',
+  '....YBBY....',
+  '...YY..YY...',
+  '....Y..Y....'
+];
+const BEE_PAL = { Y: '#ffe033', R: '#ff2a3a', B: '#35aaff' };
+
+// Goei (Butterfly) — 2 flap frames
+const GOEI_A = [
+  '..R..WW..R..',
+  '.RRRWWWWWRR.',
+  'RRRRRBBWRRRR',
+  'RRRRRBBWRRRR',
+  '.RRRWWWWWRR.',
+  '..RR.WW.RR..',
+  '...R.BB.R...',
+  '..B..WW..B..',
+  '.BB..WW..BB.',
+  '..B......B..'
+];
+const GOEI_B = [
+  '...R.WW.R...',
+  '..RRRWWWRR..',
+  '.RRRRBBWRRR.',
+  '.RRRRBBWRRR.',
+  '..RRRWWWRR..',
+  '...R.WW.R...',
+  '..B..BB..B..',
+  '..BB.WW.BB..',
+  '...B.WW.B...',
+  '............'
+];
+const GOEI_PAL = { R: '#ff304f', W: '#f5f8ff', B: '#35d6ff' };
+
+// Boss Galaga — 2 HP (Green) & 1 HP (Blue/Magenta hit state)
+const BOSS_A = [
+  '....GGGGGG....',
+  '...GYYYYYYG...',
+  '..GGRGYYGRGG..',
+  '.GGGGGGGGGGGG.',
+  'GGBBGGGGGGGBBG',
+  'GGBBGYYYYGBBBG',
+  '.GGGGGGGGGGGG.',
+  '..GG.GYYG.GG..',
+  '..G..GGGG..G..',
+  '.YY..G..G..YY.',
+  '.....Y..Y.....'
+];
+const BOSS_B = [
+  '....GGGGGG....',
+  '...GYYYYYYG...',
+  '..GGRGYYGRGG..',
+  '.GGGGGGGGGGGG.',
+  '.GBBGGGGGGGBB.',
+  '.GBBGYYYYGBBG.',
+  '..GGGGGGGGGG..',
+  '...G.GYYG.G...',
+  '..GG.GGGG.GG..',
+  '..Y..G..G..Y..',
+  '.....Y..Y.....'
+];
+const BOSS_PAL_FULL = { G: '#2de370', Y: '#ffe033', R: '#ff2b3a', B: '#1e90ff' };
+const BOSS_PAL_HIT  = { G: '#635bff', Y: '#ff66cc', R: '#ff2b3a', B: '#35e8ff' };
+
+// --- Game State ---
+let state = 'menu';
+let score = 0, lives = 3, unlocked = 0;
+const keys = {};
+const stars = [], bullets = [], enemies = [], particles = [], eBullets = [], pops = [];
+let player, frame = 0, stage = 1, kills = 0, stageT = 0, banner = 0, sinceDive = 0, screenShake = 0;
+
+const STAR_COLS = ['#fff', '#fff', '#4ad6ff', '#ff4d6d', '#ffe033', '#52ff9b'];
+for (let i = 0; i < 120; i++) {
+  stars.push({
+    x: Math.random() * W, y: Math.random() * H,
+    s: Math.random() < 0.7 ? 2 : 3,
+    v: 0.4 + Math.random() * 1.4,
+    phase: Math.random() * 6.28,
+    c: STAR_COLS[Math.floor(Math.random() * STAR_COLS.length)]
+  });
+}
+
+function shipY() {
+  const c = cv.getBoundingClientRect(), p = document.getElementById('conceptos').getBoundingClientRect();
+  if (!c.height || !p.height) return H - 122;
+  return Math.max(360, Math.min(H - 58, (p.top - c.top) * H / c.height - 62));
+}
+
+class Player {
+  constructor() {
+    this.x = W / 2; this.y = H - 120; this.cd = 0; this.invul = 0; this.dual = false; this.thrust = 0;
+  }
+  update() {
+    const sp = 5.4;
+    if (keys['ArrowLeft']) this.x -= sp;
+    if (keys['ArrowRight']) this.x += sp;
+    const minX = 28, maxX = this.dual ? W - 62 : W - 28;
+    this.x = Math.max(minX, Math.min(maxX, this.x));
+    this.y = shipY();
+    if (this.cd > 0) this.cd--;
+    if (this.invul > 0) this.invul--;
+    if (keys[' '] && this.cd === 0 && bullets.length < (this.dual ? 6 : 2)) {
+      bullets.push(new Bullet(this.x, this.y - 20, -10.5));
+      if (this.dual) bullets.push(new Bullet(this.x + 34, this.y - 20, -10.5));
+      Audio.laser();
+      this.cd = 12;
+    }
+    this.thrust = (this.thrust + 1) % 8;
+  }
+  drawShip(sx, sy) {
+    // Classic twin thruster flicker
+    if (this.thrust < 5) {
+      ctx.fillStyle = '#35d6ff';
+      ctx.fillRect(sx - 3, sy + 16, 6, 6 + (this.thrust % 3) * 2);
+      ctx.fillStyle = '#ffdd33';
+      ctx.fillRect(sx - 2, sy + 16, 4, 4);
+    }
+    drawSprite(SHIP_SPRITE, SHIP_PAL, sx, sy, 2.5);
+  }
+  draw() {
+    if (this.invul > 0 && Math.floor(this.invul / 4) % 2) return;
+    this.drawShip(this.x, this.y);
+    if (this.dual) this.drawShip(this.x + 34, this.y);
+  }
+}
+
+class Bullet {
+  constructor(x, y, vy) { this.x = x; this.y = y; this.vy = vy; this.dead = false; }
+  update() { this.y += this.vy; if (this.y < -12 || this.y > H + 12) this.dead = true; }
+  draw() {
+    // Crisp Galaga red/white missile
+    ctx.fillStyle = '#ff2b3a';
+    ctx.fillRect(this.x - 2, this.y - 10, 4, 14);
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(this.x - 1, this.y - 10, 2, 10);
+  }
+}
+
+class EBullet {
+  constructor(x, y) { this.x = x; this.y = y; this.vy = 4.4; this.vx = 0; this.dead = false; }
+  update() { this.x += this.vx; this.y += this.vy; if (this.y > H + 12) this.dead = true; }
+  draw() {
+    ctx.fillStyle = '#ff3344';
+    ctx.fillRect(this.x - 3, this.y - 5, 6, 10);
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(this.x - 1.5, this.y - 3, 3, 6);
+  }
+}
+
+const bez = (p, t) => { const u = 1 - t; return [0, 1].map(i => u*u*u*p[0][i] + 3*u*u*t*p[1][i] + 3*u*t*t*p[2][i] + t*t*t*p[3][i]); };
+const challenge = () => stage % 3 === 0;
+
+class Enemy {
+  constructor(col, row, type, delay, side) {
+    Object.assign(this, { col, row, type, delay, side, t: 0, mode: 'enter', dead: false, hp: type === 3 ? 2 : 1, anim: Math.random() * 6, x: -60, y: -60, captive: false, beam: 0 });
+  }
+  home() {
+    const breathe = 1 + Math.sin(stageT * 0.028) * 0.075;
+    const sway = Math.sin(stageT * 0.013) * 68;
+    return [W / 2 + sway + (this.col - 4.5) * 56 * breathe, 78 + this.row * 42 * breathe];
+  }
+  fly(p, dur, next) { this.p = p; this.dur = dur; this.t = 0; this.next = next; }
+  dive() {
+    const s = this.x < W / 2 ? -1 : 1, px = player.x;
+    this.mode = 'dive';
+    Audio.dive();
+    const beam = this.type === 3 && !this.captive && !player.dual && Math.random() < 0.45;
+    if (beam) this.fly([[this.x, this.y], [this.x + s * 140, this.y - 60], [px, 190], [px, 315]], 100, 'beam');
+    else this.fly([[this.x, this.y], [this.x + s * 165, this.y - 65], [px - s * 250, H * 0.62], [px + s * 55, H + 60]], Math.max(98, 172 - stage * 10), 'return');
+  }
+  update() {
+    this.anim += 0.16;
+    if (this.delay > 0) { this.delay--; return; }
+    if (this.mode === 'enter' && !this.p) {
+      const s = this.side, x = W / 2 + s * (W / 2 + 40);
+      if (challenge()) this.fly([[x, 420], [W / 2 - s * 200, 500], [W / 2 - s * 260, 0], [W / 2 - s * (W / 2 + 80), 240 + this.row * 38]], 210, 'gone');
+      else this.fly([[W / 2 + s * 110, -40], [W / 2 + s * 500, 320], [W / 2 - s * 120, 500], [W / 2 + s * 60, 220]], 118, 'join');
+    }
+    if (this.mode === 'form') { [this.x, this.y] = this.home(); return; }
+    if (this.mode === 'beam') {
+      if (++this.beam > 35 && this.beam < 185 && player.invul === 0 && !player.dual && Math.abs(player.x - this.x) < 20 + (player.y - this.y) * 0.14) {
+        this.captive = true;
+        explode(player.x, player.y, ['#35d6ff', '#fff']);
+        loseShip();
+        this.beam = 185;
+      }
+      if (this.beam >= 215) {
+        this.beam = 0; this.mode = 'join';
+        this.fly([[this.x, this.y], [this.x - 140, this.y], [this.x + 140, 150], this.home()], 90, 'form');
+      }
+      return;
+    }
+    const t = Math.min(1, ++this.t / this.dur);
+    [this.x, this.y] = bez(this.p, t);
+    if (this.mode === 'join') {
+      const [hx, hy] = this.home(), k = t * t;
+      this.x += (hx - this.p[3][0]) * k;
+      this.y += (hy - this.p[3][1]) * k;
+    }
+    if (this.mode !== 'form' && !challenge() && this.y > 40 && this.y < H * 0.58 && Math.random() < 0.004 + stage * 0.001 && eBullets.length < 3 + stage) {
+      const b = new EBullet(this.x, this.y + 14);
+      b.vx = Math.max(-1.6, Math.min(1.6, (player.x - this.x) / 110));
+      eBullets.push(b);
+    }
+    if (t >= 1) {
+      const n = this.next;
+      if (n === 'join') { this.mode = 'join'; const h = this.home(); this.fly([[this.x, this.y], [this.x - this.side * 60, 130], [h[0], h[1] + 80], h], 70, 'form'); }
+      else if (n === 'form') this.mode = 'form';
+      else if (n === 'beam') { this.mode = 'beam'; this.beam = 0; }
+      else if (n === 'return') { const h = this.home(); this.mode = 'join'; this.fly([[h[0], -60], [h[0], 0], [h[0], h[1] - 40], h], 80, 'form'); }
+      else this.dead = true;
+    }
+  }
+  draw() {
+    if (this.delay > 0) return;
+    const x = this.x, y = this.y, flap = Math.floor(this.anim * 0.85) % 2 === 0;
+    // Iconic striped Galaga tractor beam
+    if (this.mode === 'beam' && this.beam < 185) {
+      const beamH = Math.max(40, player.y + 20 - y);
+      const bands = 10;
+      for (let i = 0; i < bands; i++) {
+        const prog = (i + (frame * 0.25) % 1) / bands;
+        const by = y + 18 + prog * beamH;
+        const hw = 14 + prog * 54;
+        ctx.strokeStyle = i % 2 ? 'rgba(60,220,255,0.85)' : 'rgba(20,120,255,0.65)';
+        ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.ellipse(x, by, hw, 6 + prog * 6, 0, 0, Math.PI * 2); ctx.stroke();
+      }
+    }
+    if (this.type === 0) drawSprite(flap ? BEE_A : BEE_B, BEE_PAL, x, y, 2.35);
+    else if (this.type === 1) drawSprite(flap ? GOEI_A : GOEI_B, GOEI_PAL, x, y, 2.45);
+    else drawSprite(flap ? BOSS_A : BOSS_B, this.hp >= 2 ? BOSS_PAL_FULL : BOSS_PAL_HIT, x, y, 2.65);
+
+    if (this.captive) drawSprite(SHIP_SPRITE, CAPTIVE_PAL, x, y - 36, 1.8);
+  }
+}
+
+class Particle {
+  constructor(x, y, c, spd = 5.5) {
+    this.x = x; this.y = y;
+    const ang = Math.random() * Math.PI * 2, v = 1 + Math.random() * spd;
+    this.vx = Math.cos(ang) * v; this.vy = Math.sin(ang) * v;
+    this.life = 24 + Math.random() * 14; this.max = this.life;
+    this.c = c; this.s = Math.random() < 0.5 ? 3 : 5;
+  }
+  update() { this.x += this.vx; this.y += this.vy; this.vx *= 0.94; this.vy *= 0.94; this.life--; }
+  draw() {
+    ctx.globalAlpha = Math.max(0, this.life / this.max);
+    ctx.fillStyle = this.c;
+    ctx.fillRect(this.x - this.s / 2, this.y - this.s / 2, this.s, this.s);
+    ctx.globalAlpha = 1;
+  }
+}
+
+function explode(x, y, colors = ['#fff', '#35d6ff', '#ffdd33', '#ff3344'], count = 22) {
+  for (let i = 0; i < count; i++) particles.push(new Particle(x, y, colors[i % colors.length], count > 26 ? 7 : 5));
+}
+
+function addPop(x, y, txt, col = '#ffdd33') {
+  pops.push({ x, y, txt, col, life: 44 });
+}
+
+function spawnStage() {
+  stageT = 0; sinceDive = 0; banner = 110;
+  const list = [];
+  for (let c = 3; c < 7; c++) list.push([c, 0, 3]);
+  for (let r = 1; r < 3; r++) for (let c = 1; c < 9; c++) list.push([c, r, 1]);
+  for (let r = 3; r < 5; r++) for (let c = 0; c < 10; c++) list.push([c, r, 0]);
+  list.forEach(([c, r, t], i) => {
+    const g = Math.floor(i / 8);
+    enemies.push(new Enemy(c, r, t, 55 + g * 88 + (i % 8) * 9, g % 2 ? 1 : -1));
+  });
+}
+
+function loseShip() {
+  if (player.dual) { player.dual = false; player.invul = 90; Audio.playerHit(); return; }
+  lives--; player.invul = 150; player.x = W / 2; screenShake = 12;
+  Audio.playerHit();
+  updateHUD();
+  if (lives <= 0) gameOver();
+}
+
+function destroy(e) {
+  if (e.dead) return;
+  e.dead = true;
+  const big = e.type === 3;
+  explode(e.x, e.y, big ? ['#fff', '#35ff90', '#ffe033', '#ff33cc'] : ['#fff', '#ffdd33', '#ff3344', '#35d6ff'], big ? 32 : 20);
+  Audio.boom(big);
+  const diving = e.mode !== 'form';
+  const pts = (e.type === 3 ? 150 : e.type === 1 ? 80 : 50) * (diving ? 2 : 1);
+  score += pts;
+  addPop(e.x, e.y, String(pts), big ? '#35ff90' : '#ffdd33');
+  if (e.captive && diving) {
+    player.dual = true; score += 1000;
+    addPop(e.x, e.y - 18, '+1000 DOBLE!', '#35d6ff');
+    Audio.dualRescue();
+  }
+  if (score > hiScore) {
+    hiScore = score;
+    try { localStorage.setItem('galaxia_hi', String(hiScore)); } catch(err) {}
+  }
+  if (++kills % 5 === 0 && unlocked < CONCEPTOS.length) {
+    unlocked++;
+    showToast(CONCEPTOS[unlocked - 1]);
+    Audio.unlockConcept();
+    renderConceptos();
+    if (unlocked === CONCEPTOS.length) setTimeout(() => { if (state === 'playing') victory(); }, 1500);
+  }
+}
+
+function updateStage() {
+  stageT++;
+  const beamActive = enemies.some(e => e.mode === 'beam' && e.beam < 185);
+  Audio.tractor(beamActive);
+  if (!enemies.length) { stage++; spawnStage(); Audio.stageFanfare(); return; }
+  if (challenge() || stageT < 540 || player.invul > 60) return;
+  const active = enemies.filter(e => e.mode === 'dive' || e.mode === 'beam').length;
+  if (++sinceDive > Math.max(35, 96 - stage * 12) && active < 1 + Math.min(3, stage)) {
+    const ready = enemies.filter(e => e.mode === 'form');
+    if (ready.length) { ready[Math.floor(Math.random() * ready.length)].dive(); sinceDive = 0; }
+  }
+}
+
+function hit(a, b, r1, r2) {
+  const dx = a.x - b.x, dy = a.y - b.y;
+  return dx * dx + dy * dy < (r1 + r2) * (r1 + r2);
+}
+
+const concDiv = document.getElementById('conceptos');
+function renderConceptos() {
+  concDiv.innerHTML = CONCEPTOS.map((c, i) =>
+    `<div class="concepto ${i < unlocked ? 'unlocked' : ''}">${i < unlocked ? '✓' : ''} ${c.n}<br><small>${c.y}</small></div>`
+  ).join('');
+}
+renderConceptos();
+
+function showToast(c) {
+  const t = document.getElementById('toast');
+  t.innerHTML = `🎯 <b>${c.n}</b> desbloqueado<span class="year">${c.y} — ${c.d}</span>`;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+function updateHUD() {
+  document.getElementById('score').textContent = String(score).padStart(2, '0');
+  document.getElementById('hiScore').textContent = String(hiScore).padStart(2, '0');
+  document.getElementById('lives').textContent = '▲'.repeat(Math.max(0, lives)) || '0';
+  document.getElementById('concCount').textContent = unlocked;
+}
+
+function buildResumen() {
+  let html = '<div id="resumen">';
+  CONCEPTOS.forEach((c, i) => {
+    if (i < unlocked) {
+      html += `<div class="res-item"><span class="rn">✓ ${c.n}</span> · <span class="ry">${c.y}</span><span class="rd">${c.d}</span></div>`;
+    } else {
+      html += `<div class="res-item locked"><span class="rn">🔒 ${c.n}</span> · <span class="ry">${c.y}</span><span class="rd">No desbloqueado</span></div>`;
+    }
+  });
+  return html + '</div>';
+}
+
+function loop() {
+  frame++;
+  ctx.save();
+  if (screenShake > 0.5) {
+    ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
+    screenShake *= 0.86;
+  }
+
+  // Pure Galaga pitch-black deep space with twinkling multi-color starfield
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, W, H);
+
+  stars.forEach(s => {
+    s.y += s.v;
+    if (s.y > H) { s.y = 0; s.x = Math.random() * W; }
+    const blink = Math.sin(frame * 0.08 + s.phase);
+    if (blink > -0.35) {
+      ctx.fillStyle = s.c;
+      ctx.globalAlpha = 0.45 + 0.55 * ((blink + 0.35) / 1.35);
+      ctx.fillRect(Math.round(s.x), Math.round(s.y), s.s, s.s);
+    }
+  });
+  ctx.globalAlpha = 1;
+
+  if (state === 'playing') {
+    updateStage();
+    player.update();
+    bullets.forEach(b => b.update());
+    eBullets.forEach(b => b.update());
+    enemies.forEach(e => e.update());
+    particles.forEach(p => p.update());
+
+    bullets.forEach(b => enemies.forEach(e => {
+      if (!b.dead && !e.dead && e.delay <= 0 && hit(b, e, 4, 17)) {
+        b.dead = true;
+        if (--e.hp <= 0) destroy(e);
+        else { Audio.bossHit(); explode(e.x, e.y, ['#fff', '#35e8ff', '#ff66cc'], 10); }
+      }
+    }));
+
+    if (player.invul === 0) {
+      enemies.forEach(e => {
+        if (!e.dead && e.delay <= 0 && player.invul === 0 && hit(player, e, 15, 16)) {
+          explode(player.x, player.y); destroy(e); loseShip();
+        }
+      });
+      eBullets.forEach(b => {
+        if (!b.dead && player.invul === 0 && hit(player, b, player.dual ? 28 : 13, 5)) {
+          b.dead = true; explode(player.x, player.y); loseShip();
+        }
+      });
+    }
+
+    for (let i = bullets.length - 1; i >= 0; i--) if (bullets[i].dead) bullets.splice(i, 1);
+    for (let i = eBullets.length - 1; i >= 0; i--) if (eBullets[i].dead) eBullets.splice(i, 1);
+    for (let i = enemies.length - 1; i >= 0; i--) if (enemies[i].dead) enemies.splice(i, 1);
+    for (let i = particles.length - 1; i >= 0; i--) if (particles[i].life <= 0) particles.splice(i, 1);
+    for (let i = pops.length - 1; i >= 0; i--) { pops[i].y -= 0.7; if (--pops[i].life <= 0) pops.splice(i, 1); }
+
+    enemies.forEach(e => e.draw());
+    eBullets.forEach(b => b.draw());
+    bullets.forEach(b => b.draw());
+    player.draw();
+    particles.forEach(p => p.draw());
+
+    pops.forEach(p => {
+      ctx.globalAlpha = Math.min(1, p.life / 14);
+      ctx.fillStyle = p.col;
+      ctx.font = 'bold 14px "Courier New", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(p.txt, p.x, p.y);
+    });
+    ctx.globalAlpha = 1;
+
+    if (banner > 0) {
+      banner--;
+      ctx.fillStyle = '#35d6ff';
+      ctx.font = 'bold 26px "Courier New", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(challenge() ? 'ETAPA DE DESAFÍO' : 'ETAPA ' + stage, W / 2, H * 0.56);
+    }
+
+    updateHUD();
+  }
+
+  ctx.restore();
+  requestAnimationFrame(loop);
+}
+
+function startGame() {
+  Audio.init();
+  state = 'playing';
+  score = 0; lives = 3; unlocked = 0;
+  bullets.length = eBullets.length = enemies.length = particles.length = pops.length = 0;
+  player = new Player();
+  stage = 1; kills = 0;
+  spawnStage();
+  renderConceptos();
+  updateHUD();
+  document.getElementById('overlay').classList.add('hidden');
+  Audio.stageFanfare();
+  Audio.startMusic();
+}
+
+function gameOver() {
+  state = 'menu';
+  Audio.over();
+  const o = document.getElementById('overlay');
+  o.innerHTML = `
+    <h1>💥 MISIÓN FALLIDA</h1>
+    <h2>PUNTOS: ${score} · RÉCORD: ${hiScore}</h2>
+    <p>Conceptos desbloqueados: <b>${unlocked}/${CONCEPTOS.length}</b></p>
+    ${buildResumen()}
+    <button id="retryBtn">↻ VOLVER A JUGAR</button>
+  `;
+  o.classList.remove('hidden');
+  document.getElementById('retryBtn').addEventListener('click', startGame);
+}
+
+function victory() {
+  state = 'menu';
+  Audio.win();
+  const o = document.getElementById('overlay');
+  o.innerHTML = `
+    <h1>🏆 ¡MISIÓN COMPLETA!</h1>
+    <h2>Has dominado ${TOPIC_NAME}</h2>
+    <p>Puntos finales: <b>${score}</b> · Récord: <b>${hiScore}</b></p>
+    <p style="font-size:12.5px;">Has recorrido los ${CONCEPTOS.length} conceptos de ${TOPIC_NAME}.</p>
+    ${buildResumen()}
+    <button id="retryBtn">↻ VOLVER A JUGAR</button>
+  `;
+  o.classList.remove('hidden');
+  document.getElementById('retryBtn').addEventListener('click', startGame);
+}
+
+document.getElementById('startBtn').addEventListener('click', startGame);
+document.getElementById('btnMusic').addEventListener('click', () => {
+  const on = Audio.toggleMusic();
+  const b = document.getElementById('btnMusic');
+  b.classList.toggle('off', !on); b.textContent = on ? '🎵' : '🔇';
+});
+document.getElementById('btnSfx').addEventListener('click', () => {
+  const on = Audio.toggleSfx();
+  const b = document.getElementById('btnSfx');
+  b.classList.toggle('off', !on); b.textContent = on ? '🔊' : '🔕';
+});
+
+document.querySelectorAll('#touchPad .tbtn').forEach(btn => {
+  const k = btn.dataset.k;
+  btn.addEventListener('pointerdown', e => { e.preventDefault(); Audio.init(); keys[k] = true; });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => btn.addEventListener(ev, () => keys[k] = false));
+});
+
+window.addEventListener('keydown', e => {
+  keys[e.key] = true;
+  if ([' ', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) { e.preventDefault(); Audio.init(); }
+});
+window.addEventListener('keyup', e => keys[e.key] = false);
+
+updateHUD();
+loop();
+</script>
+<footer style='max-width:760px;margin:18px auto 8px;padding:0 12px;font:13px/1.5 system-ui,sans-serif;color:#cfc6ff;text-align:center;opacity:.85'>Diseñado por Juan Guillermo Rivera Berrío con tecnología Claude 5.5 Haiku y asistencia de OpenCode</footer></body>
+</html>
