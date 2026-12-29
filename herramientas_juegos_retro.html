@@ -16,8 +16,9 @@
   .scroll { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; font-size: .92rem; }
   thead th { background: linear-gradient(90deg, #1b2a6b, #3a1b6b); color: #fff; text-align: left; padding: 12px 14px; font-size: .82rem;
-             letter-spacing: .5px; text-transform: uppercase; border-bottom: 2px solid var(--cyan); white-space: nowrap; }
-  tbody td { padding: 9px 14px; border-bottom: 1px solid rgba(255,255,255,.07); vertical-align: top; }
+             letter-spacing: .5px; text-transform: uppercase; border-bottom: 2px solid var(--cyan); }
+  td.tool { width: 28%; } td:nth-child(2) { width: 37%; } td:nth-child(3) { width: 22%; } td.year { width: 13%; }
+  tbody td { padding: 9px 12px; border-bottom: 1px solid rgba(255,255,255,.07); vertical-align: top; }
   tbody tr:nth-child(even) { background: rgba(255,255,255,.025); }
   tbody tr:hover { background: rgba(0,229,255,.08); }
   td.tool { font-weight: 700; color: var(--gold); }
@@ -33,7 +34,7 @@
 <body>
 <div class="wrap">
   <h1>Herramientas y juegos retro emulados</h1>
-  <p class="lead">Catálogo de las 50 herramientas de la carpeta <code>Herramientas/</code>. Las celdas en blanco indican datos no conocidos.</p>
+  <p class="lead">Catálogo de las 60 herramientas de la carpeta <code>Herramientas/</code>. Las celdas en blanco indican datos no conocidos.</p>
   <div class="table-box">
     <div class="scroll">
     <table>
@@ -42,12 +43,14 @@
       <tr><td class="tool"><a href="Herramientas/1942_herramienta.html" target="_blank" rel="noopener">1942</a></td><td>1942</td><td>Capcom</td><td class="year">1984</td></tr>
       <tr><td class="tool"><a href="Herramientas/lunar_lander_herramienta.html" target="_blank" rel="noopener">Alunizaje</a></td><td>Lunar Lander</td><td>Atari</td><td class="year">1979</td></tr>
       <tr><td class="tool"><a href="Herramientas/artillery_herramienta.html" target="_blank" rel="noopener">Artillería de precisión</a></td><td>Artillería (juego de cañones)</td><td></td><td class="year"></td></tr>
+      <tr><td class="tool"><a href="Herramientas/Ascensor_del_saber_herramienta.html" target="_blank" rel="noopener">Ascensor del Saber</a></td><td>Elevator Action</td><td>Taito</td><td class="year">1983</td></tr>
       <tr><td class="tool"><a href="Herramientas/asteroids_generador.html" target="_blank" rel="noopener">Asteroides Conceptuales</a></td><td>Asteroids</td><td>Atari</td><td class="year">1979</td></tr>
       <tr><td class="tool"><a href="Herramientas/egg_catcher_herramienta.html" target="_blank" rel="noopener">Atrapaideas</a></td><td>Atrapahuevos (Egg Catcher)</td><td></td><td class="year"></td></tr>
       <tr><td class="tool"><a href="Herramientas/runner_herramienta.html" target="_blank" rel="noopener">Aventura en la selva</a></td><td>Jungle Hunt / Jungle King</td><td>Taito</td><td class="year">1982</td></tr>
       <tr><td class="tool"><a href="Herramientas/berzerk_herramienta.html" target="_blank" rel="noopener">Berzerk</a></td><td>Berzerk</td><td>Stern Electronics</td><td class="year">1980</td></tr>
       <tr><td class="tool"><a href="Herramientas/ice-blocks-herramienta.html" target="_blank" rel="noopener">Bloques de hielo</a></td><td>Bloques de hielo (empujar bloques)</td><td></td><td class="year"></td></tr>
       <tr><td class="tool"><a href="Herramientas/boulder_dash_herramienta.html" target="_blank" rel="noopener">Boulder Dash</a></td><td>Boulder Dash</td><td>First Star Software</td><td class="year">1984</td></tr>
+      <tr><td class="tool"><a href="Herramientas/Burbujas_del_saber_herramienta.html" target="_blank" rel="noopener">Burbujas del Saber</a></td><td>Puzzle Bobble (Bust-a-Move)</td><td>Taito</td><td class="year">1994</td></tr>
       <tr><td class="tool"><a href="Herramientas/burgertime_herramienta.html" target="_blank" rel="noopener">Burger Time</a></td><td>BurgerTime</td><td>Data East</td><td class="year">1982</td></tr>
       <tr><td class="tool"><a href="Herramientas/Diver_down-herramienta.html" target="_blank" rel="noopener">Buzo explorador</a></td><td>Seaquest</td><td>Activision</td><td class="year">1983</td></tr>
       <tr><td class="tool"><a href="Herramientas/Tron_generador.html" target="_blank" rel="noopener">Cámara de Láser (Tron)</a></td><td>Tron</td><td>Bally Midway</td><td class="year">1982</td></tr>
@@ -62,6 +65,7 @@
       <tr><td class="tool"><a href="Herramientas/Missile_Comand-Herramienta.html" target="_blank" rel="noopener">Defensa de la base</a></td><td>Missile Command</td><td>Atari</td><td class="year">1980</td></tr>
       <tr><td class="tool"><a href="Herramientas/defender_herramienta.html" target="_blank" rel="noopener">Defensor del Horizonte</a></td><td>Defender</td><td>Williams Electronics</td><td class="year">1981</td></tr>
       <tr><td class="tool"><a href="Herramientas/defender2-herramienta.html" target="_blank" rel="noopener">Defensor del Horizonte (2.ª versión)</a></td><td>Defender</td><td>Williams Electronics</td><td class="year">1981</td></tr>
+      <tr><td class="tool"><a href="Herramientas/Demoledor_del_saber_herramienta.html" target="_blank" rel="noopener">Demoledor del Saber</a></td><td>Bomberman</td><td>Hudson Soft</td><td class="year">1983</td></tr>
       <tr><td class="tool"><a href="Herramientas/generador_dig_dug.html" target="_blank" rel="noopener">Dig Dug</a></td><td>Dig Dug</td><td>Namco</td><td class="year">1982</td></tr>
       <tr><td class="tool"><a href="Herramientas/donkey_kong_herramienta.html" target="_blank" rel="noopener">Donkey Kong</a></td><td>Donkey Kong</td><td>Nintendo</td><td class="year">1981</td></tr>
       <tr><td class="tool"><a href="Herramientas/river_herramienta.html" target="_blank" rel="noopener">Escuadrón Fluvial</a></td><td>River Raid</td><td>Activision</td><td class="year">1982</td></tr>
@@ -73,11 +77,14 @@
       <tr><td class="tool"><a href="Herramientas/joust_herramienta.html" target="_blank" rel="noopener">Joust</a></td><td>Joust</td><td>Williams Electronics</td><td class="year">1982</td></tr>
       <tr><td class="tool"><a href="Herramientas/kaboom_herramienta.html" target="_blank" rel="noopener">Kaboom!</a></td><td>Kaboom!</td><td>Activision</td><td class="year">1981</td></tr>
       <tr><td class="tool"><a href="Herramientas/kangaroo_herramienta.html" target="_blank" rel="noopener">Kangaroo</a></td><td>Kangaroo</td><td>Sun Electronics</td><td class="year">1982</td></tr>
+      <tr><td class="tool"><a href="Herramientas/Laboratorio_del_saber_herramienta.html" target="_blank" rel="noopener">Laboratorio del Saber</a></td><td>Dr. Mario</td><td>Nintendo</td><td class="year">1990</td></tr>
+      <tr><td class="tool"><a href="Herramientas/Mazmorra_del_saber_herramienta.html" target="_blank" rel="noopener">Mazmorra del Saber</a></td><td>Gauntlet</td><td>Atari Games</td><td class="year">1985</td></tr>
       <tr><td class="tool"><a href="Herramientas/megamania_herramienta.html" target="_blank" rel="noopener">MegaMania</a></td><td>MegaMania</td><td>Activision</td><td class="year">1982</td></tr>
+      <tr><td class="tool"><a href="Herramientas/Minas_del_saber_herramienta.html" target="_blank" rel="noopener">Minas del Saber</a></td><td>Digger</td><td>Windmill Software</td><td class="year">1983</td></tr>
       <tr><td class="tool"><a href="Herramientas/moon_patrol_herramienta.html" target="_blank" rel="noopener">Moon Patrol</a></td><td>Moon Patrol</td><td>Irem</td><td class="year">1982</td></tr>
       <tr><td class="tool"><a href="Herramientas/mrdo_herramienta.html" target="_blank" rel="noopener">Mr. Do!</a></td><td>Mr. Do!</td><td>Universal Entertainment</td><td class="year">1982</td></tr>
       <tr><td class="tool"><a href="Herramientas/ms_pacman_herramienta.html" target="_blank" rel="noopener">Ms. Pac-Man</a></td><td>Ms. Pac-Man</td><td>Bally Midway</td><td class="year">1981</td></tr>
-      <tr><td class="tool"><a href="Herramientas/tetris_herramienta.html" target="_blank" rel="noopener">Muro del saber</a></td><td>Tetris</td><td></td><td class="year">1984</td></tr>
+      <tr><td class="tool"><a href="Herramientas/tetris_herramienta.html" target="_blank" rel="noopener">Muro del saber</a></td><td>Tetris</td><td>Alexey Pajitnov</td><td class="year">1984</td></tr>
       <tr><td class="tool"><a href="Herramientas/out_run_herramienta.html" target="_blank" rel="noopener">Out Run</a></td><td>Out Run</td><td>Sega</td><td class="year">1986</td></tr>
       <tr><td class="tool"><a href="Herramientas/pacman_herramienta.html" target="_blank" rel="noopener">Pac-Man</a></td><td>Pac-Man</td><td>Namco</td><td class="year">1980</td></tr>
       <tr><td class="tool"><a href="Herramientas/paperboy_generador_de_versiones.html" target="_blank" rel="noopener">Paperboy</a></td><td>Paperboy</td><td>Atari Games</td><td class="year">1984</td></tr>
@@ -86,14 +93,18 @@
       <tr><td class="tool"><a href="Herramientas/breakout_generador.html" target="_blank" rel="noopener">Rompe-Muros del Saber</a></td><td>Breakout</td><td>Atari</td><td class="year">1976</td></tr>
       <tr><td class="tool"><a href="Herramientas/qbert_herramienta.html" target="_blank" rel="noopener">Salta cubos</a></td><td>Q*bert</td><td>Gottlieb</td><td class="year">1982</td></tr>
       <tr><td class="tool"><a href="Herramientas/platformer_herramienta.html" target="_blank" rel="noopener">Salto de Plataformas</a></td><td>Bubble Bobble</td><td>Taito</td><td class="year">1986</td></tr>
+      <tr><td class="tool"><a href="Herramientas/Selva_del_saber_herramienta.html" target="_blank" rel="noopener">Selva del Saber</a></td><td>Pitfall!</td><td>Activision</td><td class="year">1982</td></tr>
+      <tr><td class="tool"><a href="Herramientas/Sokoban_herramienta.html" target="_blank" rel="noopener">Sokoban</a></td><td>Sokoban</td><td>Thinking Rabbit</td><td class="year">1982</td></tr>
       <tr><td class="tool"><a href="Herramientas/tapper_herramienta.html" target="_blank" rel="noopener">Tapper</a></td><td>Tapper</td><td>Bally Midway</td><td class="year">1983</td></tr>
+      <tr><td class="tool"><a href="Herramientas/Territorio_del_saber_herramienta.html" target="_blank" rel="noopener">Territorio del Saber</a></td><td>Qix</td><td>Taito</td><td class="year">1981</td></tr>
+      <tr><td class="tool"><a href="Herramientas/Torbellino_del_saber_herramienta.html" target="_blank" rel="noopener">Torbellino del Saber</a></td><td>Tempest</td><td>Atari</td><td class="year">1981</td></tr>
       <tr><td class="tool"><a href="Herramientas/balloon_herramienta.html" target="_blank" rel="noopener">Vuelo en globo</a></td><td>Balloon Fight</td><td>Nintendo</td><td class="year">1984</td></tr>
       <tr><td class="tool"><a href="Herramientas/zaxxon_herramienta.html" target="_blank" rel="noopener">Zaxxon</a></td><td>Zaxxon</td><td>Sega</td><td class="year">1982</td></tr>
       </tbody>
     </table>
     </div>
   </div>
-  <p class="count">50 herramientas en total.</p>
+  <p class="count">60 herramientas en total.</p>
 </div>
 <footer>Diseñado por Juan Guillermo Rivera Berrío con tecnología Claude 5.5 Haiku y asistencia de OpenCode</footer>
 </body>
